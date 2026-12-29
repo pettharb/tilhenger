@@ -3842,7 +3842,7 @@ dl.fakta dd { margin: 0; }
       UNIQUE (leie_id, forfall)
     );
   `);
-        for (const k of ["kontrakt_sendt", "kontrakt_signert", "varslet_forfall"]) leggTilKolonne(db2, "bandrom", k, "TEXT");
+        for (const k of ["kontrakt_sendt", "kontrakt_signert", "varslet_forfall", "forste_forfall"]) leggTilKolonne(db2, "bandrom", k, "TEXT");
         flyttMottakere(db2);
         fyllAdresser(db2);
         return db2;
@@ -3969,7 +3969,6 @@ dl.fakta dd { margin: 0; }
         bandromPlasser: "10",
         bandromLeie: "",
         bandromPeriode: "maaned",
-        bandromDepositum: "0",
         bandromVipps: "",
         // fast Vipps-nummer for bandrommet; tomt = samme som for tunstua
         bandromOppfolgingFra: "",
@@ -3977,7 +3976,7 @@ dl.fakta dd { margin: 0; }
         bandromInfo: "Borettslaget har et bandrom i samme bygg som tunstua. Rommet leies ut for lengre perioder, med faste tider hver uke. Send en foresp\xF8rsel, s\xE5 tar tunstueansvarlig kontakt. Er alle plassene tatt, settes du p\xE5 ventelisten.",
         bandromBetaling: "Vipps til {telefon}. Leien betales forskuddsvis innen forfall. Merk betalingen med \xABBandrom\xBB og navnet p\xE5 bandet.",
         bandromRegler: "Rommet skal ryddes etter bruk, og d\xF8ra skal l\xE5ses. Hold lydniv\xE5et innenfor husordensreglene, og respekter de andre leietakernes tider. N\xF8kkelen skal ikke l\xE5nes ut til andre.",
-        bandromAvtale: "Leietakeren f\xE5r bruke bandrommet p\xE5 tidene som st\xE5r over. Leieforholdet l\xF8per til det sies opp av en av partene, med oppsigelsestiden over. Ved gjentatte forsinkede betalinger eller brudd p\xE5 reglene kan borettslaget si opp leieforholdet. N\xF8kler leveres tilbake n\xE5r leieforholdet er slutt, og depositum betales tilbake n\xE5r n\xF8klene er levert og rommet er i orden.",
+        bandromAvtale: "Leietakeren f\xE5r bruke bandrommet p\xE5 tidene som st\xE5r over. Leieforholdet l\xF8per til det sies opp av en av partene, med oppsigelsestiden over. Ved gjentatte forsinkede betalinger eller brudd p\xE5 reglene kan borettslaget si opp leieforholdet. N\xF8kler leveres tilbake n\xE5r leieforholdet er slutt, og rommet skal da v\xE6re ryddet og i orden.",
         // Oppfølging av betaling: av = bare informasjon. På = forfall per termin, varsel til ansvarlig, avkrysning og purring.
         bandromOppfolging: "0",
         bandromVarselDager: "5",
@@ -5061,7 +5060,7 @@ ${beskjed}` : "",
     <section id="bandrom" class="pv-del">
       <h2>${ikon("musikk")} Leie av bandrommet</h2>
       <h3>Hva vi lagrer</h3>
-      <ul><li>Navn, eventuelt navnet på bandet, telefonnummer, adresse, e-post, om du bor i borettslaget, ønsket tid, og det som avtales: fast tid, periode, leie, depositum og nøkler. Er oppfølging av betaling slått på, lagres også når leien forfalt, om den er markert som betalt, og hvor mange påminnelser (purringer) som er sendt.</li></ul>
+      <ul><li>Navn, eventuelt navnet på bandet, telefonnummer, adresse, e-post, om du bor i borettslaget, ønsket tid, og det som avtales: fast tid, periode, leie, betalingsfrist og nøkler. Er oppfølging av betaling slått på, lagres også når leien forfalt, om den er markert som betalt, og hvor mange påminnelser (purringer) som er sendt.</li></ul>
       <h3>Hvorfor</h3>
       <ul><li>For å behandle forespørselen, holde ventelisten, lage leieavtalen, følge opp betaling, depositum og nøkler, og kunne si opp leieforholdet ved gjentatte forsinkelser. Grunnlaget er avtalen om leie (artikkel 6 nr. 1 bokstav b).</li></ul>
       <h3>Hvem ser hva</h3>
@@ -6420,6 +6419,7 @@ ${xref}
         halvaar: { navn: "per halv\xE5r", mnd: 6 },
         aar: { navn: "per \xE5r", mnd: 12 }
       };
+      var forsteForfall = (l) => l.forste_forfall || l.start;
       var kr = (n) => `${Number(n || 0).toLocaleString("nb-NO").replace(/\u00a0/g, " ")} kr`;
       var KL = /^([01]\d|2[0-3]):[0-5]\d$/;
       function tidTekst(l) {
@@ -6495,8 +6495,8 @@ ${xref}
           if (!data.onske) feil.push("Skriv hvilke dager og tider dere \xF8nsker, og kort om hva rommet skal brukes til.");
           if (feil.length) return { feil };
           const status = ledige(i) > 0 ? "venter" : "venteliste";
-          const r = db2.prepare(`INSERT INTO bandrom (status, band, navn, telefon, epost, adresse, beboer, onske, token, opprettet, leie, periode, depositum)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).run(
+          const r = db2.prepare(`INSERT INTO bandrom (status, band, navn, telefon, epost, adresse, beboer, onske, token, opprettet, leie, periode)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).run(
             status,
             data.band,
             data.navn,
@@ -6508,8 +6508,7 @@ ${xref}
             token(),
             naaTid,
             i.bandromLeie === "" ? null : Number(i.bandromLeie),
-            i.bandromPeriode || "maaned",
-            Number(i.bandromDepositum) || 0
+            i.bandromPeriode || "maaned"
           );
           const l = hent(Number(r.lastInsertRowid));
           const venteliste = status === "venteliste";
@@ -6562,9 +6561,9 @@ ${lenke(`/admin/bandrom/${l.id}`)}`);
             til_kl: felt("til_kl", 5),
             start: L2.lesNorskDato(skjema.start),
             slutt: felt("slutt") ? L2.lesNorskDato(skjema.slutt) : null,
+            forste_forfall: felt("forste_forfall") ? L2.lesNorskDato(skjema.forste_forfall) : null,
             leie: kroner(skjema.leie),
             periode: PERIODER[skjema.periode] ? skjema.periode : "maaned",
-            depositum: kroner(skjema.depositum) ?? 0,
             nokler: felt("nokler", 200),
             notat: felt("notat", 2e3)
           };
@@ -6580,6 +6579,8 @@ ${lenke(`/admin/bandrom/${l.id}`)}`);
           if (!d.start) feil.push("Velg startdato.");
           if (felt("slutt") && !d.slutt) feil.push("Sluttdatoen er ikke en gyldig dato.");
           if (d.start && d.slutt && d.slutt < d.start) feil.push("Sluttdatoen kan ikke v\xE6re f\xF8r startdatoen.");
+          if (felt("forste_forfall") && !d.forste_forfall) feil.push("F\xF8rste betalingsfrist er ikke en gyldig dato.");
+          if (d.forste_forfall && d.slutt && d.forste_forfall > d.slutt) feil.push("F\xF8rste betalingsfrist kan ikke v\xE6re etter sluttdatoen.");
           if (d.leie === null) feil.push("Skriv inn leien i hele kroner (0 hvis gratis).");
           if (!feil.length) {
             const o = overlapp(d.ukedag, d.fra_kl, d.til_kl, unntattId);
@@ -6587,7 +6588,7 @@ ${lenke(`/admin/bandrom/${l.id}`)}`);
           }
           return { d, feil };
         }
-        const KOLONNER = ["band", "navn", "telefon", "epost", "adresse", "beboer", "ukedag", "fra_kl", "til_kl", "start", "slutt", "leie", "periode", "depositum", "nokler", "notat"];
+        const KOLONNER = ["band", "navn", "telefon", "epost", "adresse", "beboer", "ukedag", "fra_kl", "til_kl", "start", "slutt", "forste_forfall", "leie", "periode", "nokler", "notat"];
         function sendBekreftelse(l, i = innst()) {
           if (!l.epost) return;
           post2.send(l.epost, "Du er registrert som leietaker av bandrommet", [
@@ -6595,7 +6596,7 @@ ${lenke(`/admin/bandrom/${l.id}`)}`);
             "",
             `Du${l.band ? ` og ${l.band}` : ""} er registrert som leietaker av bandrommet fra og med ${L2.visDato(l.start)}${l.slutt ? ` til og med ${L2.visDato(l.slutt)}` : ""}.`,
             `Fast tid: ${tidTekst(l)}.`,
-            `Leie: ${leieTekst(l)}.${l.depositum ? ` Depositum: ${kr(l.depositum)}.` : ""}`,
+            `Leie: ${leieTekst(l)}.${Number(l.leie) > 0 ? ` F\xF8rste betalingsfrist: ${L2.visDato(forsteForfall(l))}, deretter samme dato ${(PERIODER[l.periode] || PERIODER.maaned).mnd === 1 ? "hver m\xE5ned" : "hver periode"}.` : ""}`,
             `Oppsigelsestid: ${i.bandromOppsigelse || "1 m\xE5ned"}.`,
             "",
             `Betaling: ${betalingTekst(i)}`,
@@ -6650,8 +6651,8 @@ ${lenke(`/admin/bandrom/${l.id}`)}`);
           }
           if (!d.telefon) feil.push("Skriv inn telefonnummeret.");
           if (feil.length) return { feil };
-          const r = db2.prepare(`INSERT INTO bandrom (status, band, navn, telefon, epost, adresse, beboer, onske, token, opprettet, behandlet_av, behandlet_tid, leie, periode, depositum)
-      VALUES ('venteliste', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).run(
+          const r = db2.prepare(`INSERT INTO bandrom (status, band, navn, telefon, epost, adresse, beboer, onske, token, opprettet, behandlet_av, behandlet_tid, leie, periode)
+      VALUES ('venteliste', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).run(
             d.band,
             d.navn,
             d.telefon,
@@ -6664,8 +6665,7 @@ ${lenke(`/admin/bandrom/${l.id}`)}`);
             navnPaa(aktor),
             naaTid,
             i.bandromLeie === "" ? null : Number(i.bandromLeie),
-            i.bandromPeriode || "maaned",
-            Number(i.bandromDepositum) || 0
+            i.bandromPeriode || "maaned"
           );
           const l = hent(Number(r.lastInsertRowid));
           const nr = liste("status = 'venteliste' AND opprettet <= ?", l.opprettet).length;
@@ -6756,17 +6756,17 @@ Begrunnelse: ${g}` : ""}`);
               `Hei ${l.navn},`,
               "",
               `Leieforholdet ditt i bandrommet ${ferdig ? "er avsluttet" : `avsluttes ${L2.visDato(slutt)}`}.${grunn ? ` ${grunn}` : ""}`,
-              "Husk \xE5 levere n\xF8klene tilbake. Depositumet betales tilbake n\xE5r n\xF8klene er levert og rommet er i orden."
+              "Husk \xE5 levere n\xF8klene tilbake, og at rommet skal v\xE6re ryddet."
             ].join("\n"));
           }
           logg(aktor, `${ferdig ? "Avsluttet" : `Sa opp (slutt ${L2.visDato(slutt)})`} leieforholdet i bandrommet for ${visNavn(l)}${grunn ? `: ${grunn}` : ""}`, `/admin/bandrom/${l.id}`, naaTid);
           return { ok: true, ferdig };
         }
         function merk(l, hva, aktor, naaTid = L2.naa()) {
-          const kol = { depositum: "depositum_betalt", retur: "depositum_retur", nokler: "nokler_levert", signert: "kontrakt_signert" }[hva];
+          const kol = { nokler: "nokler_levert", signert: "kontrakt_signert" }[hva];
           if (!kol) return { feil: ["Ukjent valg."] };
           db2.prepare(`UPDATE bandrom SET ${kol} = ? WHERE id = ?`).run(naaTid, l.id);
-          const tekst = { depositum: "depositumet som betalt", retur: "depositumet som betalt tilbake", nokler: "n\xF8klene som levert", signert: "leieavtalen som signert og mottatt" }[hva];
+          const tekst = { nokler: "n\xF8klene som levert", signert: "leieavtalen som signert og mottatt" }[hva];
           logg(aktor, `Merket ${tekst} for bandrommet (${visNavn(l)})`, `/admin/bandrom/${l.id}`, naaTid);
           return { ok: true };
         }
@@ -6775,8 +6775,9 @@ Begrunnelse: ${g}` : ""}`);
         function nesteForfall(l, etter) {
           if (!l.start) return null;
           const mnd = (PERIODER[l.periode] || PERIODER.maaned).mnd;
-          let f = l.start;
-          for (let n = 1; f < etter && n < 1e3; n += 1) f = plussMaaneder(l.start, n * mnd);
+          const forste = forsteForfall(l);
+          let f = forste;
+          for (let n = 1; f < etter && n < 1e3; n += 1) f = plussMaaneder(forste, n * mnd);
           if (l.slutt && f > l.slutt) return null;
           return f;
         }
@@ -6789,7 +6790,7 @@ Begrunnelse: ${g}` : ""}`);
           for (const l of liste("status = 'aktiv' AND leie > 0 AND start IS NOT NULL")) {
             const mnd = (PERIODER[l.periode] || PERIODER.maaned).mnd;
             for (let k = 0; k < 600; k += 1) {
-              const f = plussMaaneder(l.start, k * mnd);
+              const f = plussMaaneder(forsteForfall(l), k * mnd);
               if (f > dag || l.slutt && f > l.slutt) break;
               if (f >= fraDato) n += Number(ny.run(l.id, f, l.leie).changes);
             }
@@ -6865,7 +6866,7 @@ Begrunnelse: ${g}` : ""}`);
             ["Til og med", l.slutt ? L2.visDato(l.slutt) : "L\xF8pende, til det sies opp"],
             ["Oppsigelsestid", i.bandromOppsigelse || "1 m\xE5ned"],
             ["Leie", leieTekst(l)],
-            ["Depositum", l.depositum ? kr(l.depositum) : "Ingen"],
+            ["F\xF8rste betalingsfrist", Number(l.leie) > 0 ? `${L2.visDato(forsteForfall(l))}, deretter samme dato ${(PERIODER[l.periode] || PERIODER.maaned).mnd === 1 ? "hver m\xE5ned" : "hver periode"}` : "\u2013"],
             ["N\xF8kler", l.nokler || "\u2013"]
           ], { tom: "" });
           r.overskrift("Betaling");
@@ -6898,7 +6899,6 @@ Begrunnelse: ${g}` : ""}`);
           lagreInnstilling(db2, "bandromPlasser", n(body.bandromPlasser, 1, 50, 10));
           lagreInnstilling(db2, "bandromLeie", kroner(body.bandromLeie));
           lagreInnstilling(db2, "bandromPeriode", PERIODER[body.bandromPeriode] ? body.bandromPeriode : "maaned");
-          lagreInnstilling(db2, "bandromDepositum", kroner(body.bandromDepositum) || "0");
           lagreInnstilling(db2, "bandromOppsigelse", tekst(body.bandromOppsigelse, 100, S2.bandromOppsigelse));
           lagreInnstilling(db2, "bandromVipps", String(body.bandromVipps || "").replace(/[^0-9+ -]/g, "").replace(/\s+/g, " ").trim().slice(0, 20));
           lagreInnstilling(db2, "bandromInfo", tekst(body.bandromInfo, 2e3, S2.bandromInfo));
@@ -7031,7 +7031,7 @@ Begrunnelse: ${g}` : ""}`);
           kjorJobber
         };
       }
-      module.exports = { lagBandrom, STATUS, UKEDAGER, UKEDAG_FLERTALL, PERIODER, tidTekst, plussMaaneder, kr };
+      module.exports = { lagBandrom, STATUS, UKEDAGER, UKEDAG_FLERTALL, PERIODER, tidTekst, plussMaaneder, kr, forsteForfall };
     }
   });
 
@@ -9173,7 +9173,7 @@ ${t.hentemelding}` : "",
       var L2 = require_logic();
       var { html, raa, layout, melding, feilliste, adminMeny, laanHjem } = require_views();
       var { erStyret } = require_roller();
-      var { STATUS, UKEDAGER, PERIODER, tidTekst, kr } = require_bandrom();
+      var { STATUS, UKEDAGER, PERIODER, tidTekst, kr, forsteForfall } = require_bandrom();
       var dato = (iso) => iso ? L2.visDato(String(iso).slice(0, 10)) : "";
       var merke = (status) => html`<span class="merkelapp br-${status}">${STATUS[status] || status}</span>`;
       var navn = (l) => l.band ? html`<a href="/admin/bandrom/${l.id}"><strong>${l.band}</strong></a><br><span class="liten">${l.navn}</span>` : html`<a href="/admin/bandrom/${l.id}"><strong>${l.navn}</strong></a>`;
@@ -9212,7 +9212,7 @@ ${t.hentemelding}` : "",
 
     <section>
       <h2>Leie og betaling</h2>
-      ${innst.bandromLeie !== "" ? html`<p><strong>Leie:</strong> ${kr(innst.bandromLeie)} ${(PERIODER[innst.bandromPeriode] || PERIODER.maaned).navn}${Number(innst.bandromDepositum) ? html`, depositum ${kr(innst.bandromDepositum)}` : ""}.</p>` : ""}
+      ${innst.bandromLeie !== "" ? html`<p><strong>Leie:</strong> ${kr(innst.bandromLeie)} ${(PERIODER[innst.bandromPeriode] || PERIODER.maaned).navn}.</p>` : ""}
       <p>${info.betaling}</p>
       <p><strong>Oppsigelsestid:</strong> ${innst.bandromOppsigelse}.</p>
       <details><summary>Regler for bandrommet</summary><p class="forhand">${innst.bandromRegler}</p></details>
@@ -9357,10 +9357,10 @@ ${t.hentemelding}` : "",
         <label>Sluttdato (tom = løpende)<input type="date" name="slutt" value="${L2.lesNorskDato(v("slutt")) || ""}"></label>
         <label>Leie (kr)<input name="leie" inputmode="numeric" pattern="[0-9 ]+" required value="${v("leie")}"></label>
         <label for="periode">Betales${velg("periode", Object.entries(PERIODER).map(([k, p]) => [k, p.navn]), v("periode") || "maaned")}</label>
-        <label>Depositum (kr)<input name="depositum" inputmode="numeric" pattern="[0-9 ]*" value="${v("depositum")}"></label>
+        <label>Første betalingsfrist (tom = startdatoen)<input type="date" name="forste_forfall" value="${L2.lesNorskDato(v("forste_forfall")) || ""}"></label>
         <label>Nøkler utlevert<input name="nokler" placeholder="F.eks. 2 nøkler, nr. 14 og 15" value="${v("nokler")}"></label>
       </div>
-      <p class="hjelp">Første betaling forfaller på startdatoen, deretter hver periode.${innst.bandromOppfolging === "1" ? " Oppf\xF8lging av betaling er sl\xE5tt p\xE5." : ""}</p>
+      <p class="hjelp">Første betalingsfrist er den datoen dere avtaler (tom = startdatoen). Deretter forfaller leien samme dato hver periode.${innst.bandromOppfolging === "1" ? " Oppf\xF8lging av betaling er sl\xE5tt p\xE5." : ""}</p>
     </fieldset>
     <label>Notat (bare for administrasjonen)<textarea name="notat" rows="2">${v("notat")}</textarea></label>
     ${ny ? html`<p class="hjelp">Leietakeren får kvittering på e-post med tid, leie, betaling og regler. Leieavtalen sender du etterpå med knappen «Send leieavtalen til signering».</p>` : ""}
@@ -9382,7 +9382,7 @@ ${t.hentemelding}` : "",
       <dt>Adresse</dt><dd>${l.adresse || "\u2013"}${l.beboer ? " (bor i borettslaget)" : ""}</dd>
       ${l.onske ? html`<dt>Ønske</dt><dd>${l.onske}</dd>` : ""}
       <dt>Registrert</dt><dd>${L2.visTid(l.opprettet)}${l.behandlet_av ? html` · behandlet av ${l.behandlet_av}` : ""}</dd>
-      ${aktivEllerFerdig ? html`<dt>Fast tid</dt><dd>${tidTekst(l)}</dd>` : ""}
+      ${aktivEllerFerdig ? html`<dt>Fast tid</dt><dd>${tidTekst(l)}</dd>${Number(l.leie) > 0 ? html`<dt>Betalingsfrist</dt><dd>Første ${dato(forsteForfall(l))}, deretter samme dato ${(PERIODER[l.periode] || PERIODER.maaned).mnd === 1 ? "hver m\xE5ned" : "hver periode"}</dd>` : ""}` : ""}
       ${l.avvist_grunn ? html`<dt>Grunn</dt><dd>${l.avvist_grunn}</dd>` : ""}
     </dl>
 
@@ -9401,15 +9401,13 @@ ${t.hentemelding}` : "",
     </section>` : ""}
 
     ${aktivEllerFerdig ? html`<section>
-      <h2>Leieavtale, depositum og nøkler</h2>
+      <h2>Leieavtale og nøkler</h2>
       <div class="knapperad">
         <form method="post" action="/admin/bandrom/${l.id}/kontrakt" data-bekreft="Sende leieavtalen som PDF til ${l.epost || "leietakeren"} for signering?"><button class="knapp">${l.kontrakt_sendt ? "Send leieavtalen p\xE5 nytt" : "Send leieavtalen til signering"}</button></form>
         <a class="knapp sekundar" href="/admin/bandrom/${l.id}/leieavtale">Last ned leieavtalen (PDF)</a>
       </div>
       <ul class="br-liste">
         <li>Leieavtale: ${l.kontrakt_sendt ? `sendt til signering ${dato(l.kontrakt_sendt)}` : "ikke sendt"}${l.kontrakt_signert ? ` \xB7 signert avtale mottatt ${dato(l.kontrakt_signert)}` : html` · <form method="post" action="/admin/bandrom/${l.id}/signert" class="inline"><button class="lenke">Merk signert avtale som mottatt</button></form>`}</li>
-        ${l.depositum ? html`<li>Depositum ${kr(l.depositum)}: ${l.depositum_betalt ? `betalt ${dato(l.depositum_betalt)}` : html`ikke registrert betalt <form method="post" action="/admin/bandrom/${l.id}/depositum" class="inline"><button class="lenke">Merk som betalt</button></form>`}
-          ${l.depositum_betalt ? l.depositum_retur ? ` \xB7 betalt tilbake ${dato(l.depositum_retur)}` : l.status === "avsluttet" ? html` · <form method="post" action="/admin/bandrom/${l.id}/retur" class="inline"><button class="lenke">Merk som betalt tilbake</button></form>` : "" : ""}</li>` : html`<li>Ingen depositum</li>`}
         <li>Nøkler: ${l.nokler || "ikke registrert"}${l.nokler_levert ? ` \xB7 levert tilbake ${dato(l.nokler_levert)}` : l.status === "avsluttet" || l.slutt ? html` · <form method="post" action="/admin/bandrom/${l.id}/nokler" class="inline"><button class="lenke">Merk som levert tilbake</button></form>` : ""}</li>
       </ul>
     </section>` : ""}
@@ -9446,7 +9444,7 @@ ${t.hentemelding}` : "",
     </section>` : ""}`, { config: config2, admin: bruker, aktiv: "admin" });
       }
       function adminBandromNy({ innst, skjema, feil, bruker, config: config2 }) {
-        const s = skjema || { leie: innst.bandromLeie, periode: innst.bandromPeriode, depositum: innst.bandromDepositum, start: "" };
+        const s = skjema || { leie: innst.bandromLeie, periode: innst.bandromPeriode, start: "" };
         return layout("Nytt leieforhold i bandrommet", html`
     <p class="smule"><a href="/admin/bandrom">← Bandrommet</a></p>
     <h1>Legg inn leieforhold</h1>
@@ -9493,7 +9491,6 @@ ${t.hentemelding}` : "",
         <label>Oppsigelsestid<input name="bandromOppsigelse" value="${innst.bandromOppsigelse}"></label>
         <label>Standard leie (kr, tom = ikke fastsatt)<input name="bandromLeie" inputmode="numeric" value="${innst.bandromLeie}"></label>
         <label for="bandromPeriode">Betales${velg("bandromPeriode", Object.entries(PERIODER).map(([k, p]) => [k, p.navn]), innst.bandromPeriode)}</label>
-        <label>Standard depositum (kr)<input name="bandromDepositum" inputmode="numeric" value="${innst.bandromDepositum}"></label>
         <label>Vipps- eller telefonnummer for betaling<input name="bandromVipps" inputmode="tel" maxlength="20" placeholder="Tom = samme som for tunstua" value="${innst.bandromVipps}"></label>
       </div>
 
@@ -11355,7 +11352,7 @@ ${t.hentemelding}` : "",
             if (r.feil) return medMelding(tilbake, r.feil[0]);
             return medMelding(tilbake, m[2] === "betalt" ? t.betalt ? "\xABBetalt\xBB er angret." : "Betalingen er merket som betalt." : `Purring nr. ${r.nr} er sendt p\xE5 e-post.`);
           }
-          if (m = sti.match(/^\/admin\/bandrom\/(\d+)(?:\/(venteliste|tilby|avvis|avslutt|depositum|retur|nokler|signert|kontrakt))?$/)) {
+          if (m = sti.match(/^\/admin\/bandrom\/(\d+)(?:\/(venteliste|tilby|avvis|avslutt|nokler|signert|kontrakt))?$/)) {
             const l = B.hent(tall(m[1]));
             if (!l) return ikkeFunnet();
             const hva = m[2] || "lagre";
@@ -11367,8 +11364,6 @@ ${t.hentemelding}` : "",
               tilby: "E-posten om ledig plass er sendt.",
               avvis: "Foresp\xF8rselen er avvist, og personen har f\xE5tt beskjed.",
               avslutt: r.ferdig ? "Leieforholdet er avsluttet." : "Leieforholdet er sagt opp, og avsluttes p\xE5 sluttdatoen.",
-              depositum: "Depositumet er merket som betalt.",
-              retur: "Depositumet er merket som betalt tilbake.",
               nokler: "N\xF8klene er merket som levert tilbake.",
               signert: "Den signerte leieavtalen er merket som mottatt.",
               kontrakt: `Leieavtalen er sendt som PDF til ${l.epost} for signering.`
@@ -11846,16 +11841,15 @@ ${lang ? '<circle cx="182" cy="140" r="18" fill="#20303c"/><circle cx="182" cy="
     innst("bandromPaa", "1");
     innst("bandromPlasser", "4");
     innst("bandromLeie", "300");
-    innst("bandromDepositum", "500");
     innst("bandromOppfolging", "1");
     innst("bandromOppfolgingFra", dag(-75, "00:00").slice(0, 10));
-    const br = `INSERT INTO bandrom (status, band, navn, telefon, epost, adresse, beboer, onske, ukedag, fra_kl, til_kl, start, leie, periode, depositum,
-    depositum_betalt, nokler, token, opprettet, behandlet_av, behandlet_tid) VALUES ('aktiv', ?, ?, ?, ?, ?, ?, '', ?, ?, ?, ?, ?, ?, 500, ?, ?, ?, ?, 'Tunstueansvarlig (eksempel)', ?)`;
+    const br = `INSERT INTO bandrom (status, band, navn, telefon, epost, adresse, beboer, onske, ukedag, fra_kl, til_kl, start, leie, periode,
+    forste_forfall, nokler, token, opprettet, behandlet_av, behandlet_tid) VALUES ('aktiv', ?, ?, ?, ?, ?, ?, '', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'Tunstueansvarlig (eksempel)', ?)`;
     const start2 = (d) => dag(d, "00:00").slice(0, 10);
-    ins(br, "St\xF8yende Naboer (eksempel)", "Kari Lund", "987 65 432", "kari@eksempel.no", "S\xF8ndre Husebytun 7C", 1, 2, "18:00", "21:00", start2(-200), 300, "maaned", start2(-200), "1 n\xF8kkel, nr. 3", tk(), dag(-210, "12:00"), dag(-205, "12:00"));
-    const sen = ins(br, "Garasjebandet (eksempel)", "Jonas Berg", "923 45 678", "jonas@eksempel.no", "Kjels\xE5sveien 10", 0, 2, "21:00", "23:00", start2(-130), 300, "maaned", start2(-130), "1 n\xF8kkel, nr. 7", tk(), dag(-140, "12:00"), dag(-135, "12:00"));
-    ins(br, "Korpsets messinggruppe (eksempel)", "Nina Dahl", "934 56 789", "nina@eksempel.no", "Nordre Husebytun 3C", 1, 4, "17:30", "20:00", start2(-60), 900, "kvartal", start2(-58), "2 n\xF8kler, nr. 4 og 5", tk(), dag(-65, "12:00"), dag(-62, "12:00"));
-    ins(br, "L\xF8rdagsjam (eksempel)", "Ola Hansen", "412 34 567", "ola@eksempel.no", "S\xF8ndre Husebytun 9A", 1, 6, "12:00", "16:00", start2(-40), 300, "maaned", null, "1 n\xF8kkel, nr. 9", tk(), dag(-45, "12:00"), dag(-42, "12:00"));
+    ins(br, "St\xF8yende Naboer (eksempel)", "Kari Lund", "987 65 432", "kari@eksempel.no", "S\xF8ndre Husebytun 7C", 1, 2, "18:00", "21:00", start2(-200), 300, "maaned", null, "1 n\xF8kkel, nr. 3", tk(), dag(-210, "12:00"), dag(-205, "12:00"));
+    const sen = ins(br, "Garasjebandet (eksempel)", "Jonas Berg", "923 45 678", "jonas@eksempel.no", "Kjels\xE5sveien 10", 0, 2, "21:00", "23:00", start2(-130), 300, "maaned", null, "1 n\xF8kkel, nr. 7", tk(), dag(-140, "12:00"), dag(-135, "12:00"));
+    ins(br, "Korpsets messinggruppe (eksempel)", "Nina Dahl", "934 56 789", "nina@eksempel.no", "Nordre Husebytun 3C", 1, 4, "17:30", "20:00", start2(-60), 900, "kvartal", start2(-50), "2 n\xF8kler, nr. 4 og 5", tk(), dag(-65, "12:00"), dag(-62, "12:00"));
+    ins(br, "L\xF8rdagsjam (eksempel)", "Ola Hansen", "412 34 567", "ola@eksempel.no", "S\xF8ndre Husebytun 9A", 1, 6, "12:00", "16:00", start2(-40), 300, "maaned", start2(1), "1 n\xF8kkel, nr. 9", tk(), dag(-45, "12:00"), dag(-42, "12:00"));
     const nyBr = `INSERT INTO bandrom (status, band, navn, telefon, epost, adresse, beboer, onske, token, opprettet) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`;
     ins(nyBr, "venter", "Tre akkorder (eksempel)", "Lise Holm", "945 67 890", "lise@eksempel.no", "S\xF8ndre Husebytun 13B", 1, "Torsdager fra kl. 19 til 22. Gitar, bass og trommer.", tk(), dag(-1, "20:15"));
     ins(nyBr, "venteliste", "", "Emil Strand", "956 78 901", "emil@eksempel.no", "Grefsenveien 5", 0, "Hvilken som helst kveld, 2\u20133 timer i uka. \xD8ver alene p\xE5 trommer.", tk(), dag(-20, "09:00"));
