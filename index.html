@@ -848,6 +848,23 @@ dl.fakta dd { margin: 0; }
 @media (max-width: 600px) { dl.fakta { grid-template-columns: 1fr; } dl.fakta dd { margin-bottom: 6px; } }
 .br-liste li { margin: 6px 0; }
 
+/* E-posttekster */
+.mal-liste { list-style: none; padding: 0; margin: 0; }
+.mal-liste li { padding: .6rem 0; border-bottom: 1px solid var(--linje, #e3e3e3); display: flex; flex-wrap: wrap; gap: .25rem .6rem; align-items: baseline; }
+.mal-liste li .liten { flex-basis: 100%; }
+.merkelapp.endret { background: #fff3cd; color: #6b4e00; }
+textarea.mal-tekst { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .9rem; line-height: 1.45; }
+dl.stikkord { display: grid; grid-template-columns: max-content 1fr; gap: .3rem .8rem; margin: 0; }
+dl.stikkord dt { margin: 0; }
+dl.stikkord dd { margin: 0; }
+.epost-tekst { white-space: pre-wrap; word-break: break-word; font-family: inherit; background: #f7f7f5; border-radius: 8px; padding: .8rem 1rem; margin: 0; }
+
+/* E-postlisten */
+.epostliste-boks .skjema.kompakt { display: grid; gap: .5rem; margin: .4rem 0; }
+.epostliste-boks .skjema.kompakt label { margin: 0; }
+.smal { max-width: 34rem; }
+.epostliste-boks .skjema.kompakt { background: none; border: 0; box-shadow: none; padding: 0; }
+
 .demo { background: #fff7d6; border-bottom: 1px solid #e6d58f; padding: 10px 16px; font-size: 15px; }
 .demo-inn { max-width: 900px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
 .demo strong { font-weight: 700; }
@@ -912,11 +929,14 @@ dl.fakta dd { margin: 0; }
         <ul>
           <li><strong>Klokken</strong> starter i dag kl. 09:00 og står stille til du flytter den. «Tilbake til start» setter bare klokken tilbake; «Start på nytt» sletter også alt du har gjort.</li>
           <li><strong>E-post:</strong> ingen ekte e-post sendes. Den havner i «Innboks», og lenkene der virker.</li>
-          <li><strong>Innlogging:</strong> under «Logg inn» er det én knapp per bruker (bare i prøveversjonen), også for brukere du legger til selv. Vanlig innlogging virker også: styret@eksempel.no / styret1234, vaktmester@eksempel.no / teknisk123, tunstua@eksempel.no / tunstua123, utstyr@eksempel.no / utstyr123, web@eksempel.no / web12345 (webredaktør), eller bare masterpassordet «master». «Logg ut» står øverst.</li>
+          <li><strong>Innlogging:</strong> under «Logg inn» er det én knapp per bruker (bare i prøveversjonen), også for brukere du legger til selv. Vanlig innlogging virker også: styret@eksempel.no / styret1234, vaktmester@eksempel.no / teknisk123, tunstua@eksempel.no / tunstua123, web@eksempel.no / web12345 (webredaktør), eller bare masterpassordet «master». «Logg ut» står øverst.</li>
           <li><strong>Nettsiden</strong> er fylt med nyhetene, infoskrivene og sidene fra den gamle nettsiden. I prøveversjonen er bare noen av vedleggene med (de store filene er utelatt).</li>
           <li>«Se booking med låner før og etter» åpner Ola sin booking om tre dager kl. 14–16, med Kari før og Per etter. På bookingsiden kan du spole frem til henting og levering.</li>
           <li><strong>Utstyr:</strong> høytrykksspyler, stige og plenlufter. Ett lån av høytrykksspyleren venter på godkjenning.</li>
           <li>Tunstua og utstyr slås av og på under Admin → Tunstua → Innstillinger og Admin → Utstyr → Innstillinger.</li>
+          <li><strong>E-postliste:</strong> meld deg på fra forsiden, og bekreft med lenken i Innboks. Webredaktøren sender en nyhet med knappen «Send på e-post til abonnentene» på siden til nyheten (Admin → Nettside → Nyheter). Abonnentene ser du under Admin → Nettside → E-postliste.</li>
+          <li><strong>E-posttekster:</strong> e-postene til lånere og leietakere endres under Admin → Tilhengere, Utstyr eller Tunstua → E-posttekster.</li>
+          <li><strong>Bruksanvisninger</strong> står på siden for tilhengerne, utstyret, tunstua og bandrommet.</li>
           <li>«Alle bookinger (test)» finnes bare i prøveversjonen.</li>
         </ul>
       </details>
@@ -3446,7 +3466,6 @@ dl.fakta dd { margin: 0; }
         styre: "Styret",
         teknisk: "Teknisk",
         tunstue: "Tunstueansvarlig",
-        utstyr: "Utstyrsansvarlig",
         web: "Webredakt\xF8r"
       };
       var FUNKSJONER = {
@@ -3468,24 +3487,25 @@ dl.fakta dd { margin: 0; }
         godkjenning: "Tilhengerbookinger som venter p\xE5 godkjenning",
         tunstue: "Foresp\xF8rsler og avbestillinger for tunstua",
         bandrom: "Bandrommet: foresp\xF8rsler, venteliste, betaling og leieforhold som g\xE5r ut",
-        utstyr: "Utstyr: l\xE5n som venter p\xE5 godkjenning, og nye feil",
+        utstyr: "Utstyr: l\xE5n som venter p\xE5 godkjenning, og nye feil p\xE5 utstyret",
         kontakt: "Meldinger fra kontaktskjemaet p\xE5 nettsiden"
       };
-      var STANDARD_VARSLER = { styre: ["godkjenning", "kontakt"], teknisk: ["feil", "ukesoversikt"], tunstue: ["tunstue", "bandrom"], utstyr: ["utstyr"], web: [] };
+      var STANDARD_VARSLER = { styre: ["godkjenning", "kontakt"], teknisk: ["feil", "ukesoversikt", "utstyr"], tunstue: ["tunstue", "bandrom"], web: [] };
       var har = (b, rolle) => Boolean(b && (b.master || (b.roller || []).includes(rolle)));
       var erStyret = (b) => har(b, "styre");
       var erTeknisk = (b) => erStyret(b) || har(b, "teknisk");
       var erTunstue = (b) => erStyret(b) || har(b, "tunstue");
-      var erUtstyr = (b) => erStyret(b) || har(b, "utstyr");
+      var erUtstyr = (b) => erTeknisk(b);
       var erWeb = (b) => erStyret(b) || har(b, "web");
-      var erAnsvarlig = (b) => erTeknisk(b) || erUtstyr(b) || erTunstue(b);
-      var kanRapport = (b, type) => type === "tunstua" || type === "bandrom" ? erTunstue(b) : erTeknisk(b) || erUtstyr(b);
+      var erAnsvarlig = (b) => erTeknisk(b) || erTunstue(b);
+      var kanBruksanvisning = (b, kategori) => erWeb(b) || (["tunstua", "bandrom"].includes(kategori) ? erTunstue(b) : erTeknisk(b));
+      var kanRapport = (b, type) => type === "tunstua" || type === "bandrom" ? erTunstue(b) : erTeknisk(b);
       var kanKopi = (b, hva) => hva === "alt" ? erStyret(b) : erWeb(b);
       var harAnsvarFor = (b, t) => t && t.kategori === "utstyr" ? erUtstyr(b) : erTeknisk(b);
       var navnPaa = (b) => !b ? "" : b.master ? "Masterpassordet" : b.navn;
       var rolleTekst2 = (b) => b.master ? "Masterpassordet" : (b.roller || []).map((r) => ROLLER[r] || r).join(", ");
-      var startside2 = (b) => erTeknisk(b) ? "/admin" : erUtstyr(b) ? "/admin/utstyr" : erTunstue(b) ? "/admin/tunstua" : erWeb(b) ? "/admin/nettside" : "/admin/passord";
-      module.exports = { ROLLER, VARSLER, STANDARD_VARSLER, FUNKSJONER, FUNKSJON_REKKEFOLGE, erStyrefunksjon, funksjonTekst, erWeb, erAnsvarlig, kanRapport, kanKopi, erStyret, erTeknisk, erTunstue, erUtstyr, harAnsvarFor, navnPaa, rolleTekst: rolleTekst2, startside: startside2 };
+      var startside2 = (b) => erTeknisk(b) ? "/admin" : erTunstue(b) ? "/admin/tunstua" : erWeb(b) ? "/admin/nettside" : "/admin/passord";
+      module.exports = { ROLLER, VARSLER, STANDARD_VARSLER, FUNKSJONER, FUNKSJON_REKKEFOLGE, erStyrefunksjon, funksjonTekst, erWeb, erAnsvarlig, kanBruksanvisning, kanRapport, kanKopi, erStyret, erTeknisk, erTunstue, erUtstyr, harAnsvarFor, navnPaa, rolleTekst: rolleTekst2, startside: startside2 };
     }
   });
 
@@ -3780,6 +3800,43 @@ dl.fakta dd { margin: 0; }
       lagret_av TEXT NOT NULL DEFAULT ''
     );
     CREATE INDEX IF NOT EXISTS versjon_ref ON versjon(type, ref_id);
+    -- E-posttekster til l\xE5nere og leietakere som er endret. Det som ikke st\xE5r her, bruker standardteksten (se eposttekster.js).
+    -- E-postlisten for nyheter. status: venter (ikke bekreftet enn\xE5) eller bekreftet. Den som melder seg av, slettes.
+    CREATE TABLE IF NOT EXISTS abonnent (
+      id INTEGER PRIMARY KEY,
+      epost TEXT NOT NULL UNIQUE,
+      token TEXT NOT NULL UNIQUE,
+      status TEXT NOT NULL DEFAULT 'venter',
+      opprettet TEXT NOT NULL,
+      bekreftet TEXT,
+      bekreftelse_sendt TEXT,
+      kilde TEXT NOT NULL DEFAULT ''
+    );
+    -- En nyhet sendt p\xE5 e-post: \xE9n rad per utsending, og \xE9n rad per mottaker (sendt = n\xE5r den ble sendt).
+    CREATE TABLE IF NOT EXISTS utsending (
+      id INTEGER PRIMARY KEY,
+      nyhet_id INTEGER NOT NULL,
+      emne TEXT NOT NULL,
+      tekst TEXT NOT NULL,
+      startet TEXT NOT NULL,
+      startet_av TEXT NOT NULL DEFAULT '',
+      antall INTEGER NOT NULL DEFAULT 0,
+      ferdig TEXT
+    );
+    CREATE TABLE IF NOT EXISTS utsending_mottaker (
+      id INTEGER PRIMARY KEY,
+      utsending_id INTEGER NOT NULL REFERENCES utsending(id) ON DELETE CASCADE,
+      abonnent_id INTEGER NOT NULL,
+      sendt TEXT
+    );
+    CREATE INDEX IF NOT EXISTS utsending_mottaker_sendt ON utsending_mottaker(sendt);
+    CREATE TABLE IF NOT EXISTS epostmal (
+      id TEXT PRIMARY KEY,
+      emne TEXT NOT NULL,
+      tekst TEXT NOT NULL,
+      endret TEXT NOT NULL,
+      endret_av TEXT NOT NULL DEFAULT ''
+    );
     CREATE TABLE IF NOT EXISTS fil (
       id INTEGER PRIMARY KEY,
       eier_type TEXT NOT NULL,
@@ -3843,9 +3900,18 @@ dl.fakta dd { margin: 0; }
     );
   `);
         for (const k of ["kontrakt_sendt", "kontrakt_signert", "varslet_forfall", "forste_forfall"]) leggTilKolonne(db2, "bandrom", k, "TEXT");
+        for (const k of ["betaling_maate", "betaling_nr", "betaling_merk"]) leggTilKolonne(db2, "bandrom", k, "TEXT NOT NULL DEFAULT ''");
         flyttMottakere(db2);
+        utstyrTilTeknisk(db2);
         fyllAdresser(db2);
         return db2;
+      }
+      function utstyrTilTeknisk(db2) {
+        for (const b of db2.prepare("SELECT id, roller FROM bruker WHERE ',' || roller || ',' LIKE '%,utstyr,%'").all()) {
+          const roller = [...new Set(b.roller.split(",").filter(Boolean).map((r) => r === "utstyr" ? "teknisk" : r))];
+          db2.prepare("UPDATE bruker SET roller = ? WHERE id = ?").run(roller.join(","), b.id);
+        }
+        db2.prepare("UPDATE fil SET eier_type = 'utstyr' WHERE eier_type = 'felles'").run();
       }
       function harKolonne(db2, tabell, kolonne) {
         return db2.prepare(`PRAGMA table_info(${tabell})`).all().some((k) => k.name === kolonne);
@@ -3969,12 +4035,20 @@ dl.fakta dd { margin: 0; }
         bandromPlasser: "10",
         bandromLeie: "",
         bandromPeriode: "maaned",
+        epostlistePerTime: "200",
+        // høyst så mange nyhets-e-poster i timen (grensen til e-postleverandøren)
+        bandromBetalingMaate: "vipps",
+        // standard betalingsmåte for bandrommet: vipps eller konto
         bandromVipps: "",
         // fast Vipps-nummer for bandrommet; tomt = samme som for tunstua
+        bandromKonto: "",
+        // kontonummer for bandrommet, når betalingen skjer med bankoverføring
+        bandromMerk: "Bandrom {band}",
+        // hva betalingen merkes med; {band} byttes ut med navnet på bandet (eller leietakeren)
         bandromOppfolgingFra: "",
         bandromOppsigelse: "1 m\xE5ned",
         bandromInfo: "Borettslaget har et bandrom i samme bygg som tunstua. Rommet leies ut for lengre perioder, med faste tider hver uke. Send en foresp\xF8rsel, s\xE5 tar tunstueansvarlig kontakt. Er alle plassene tatt, settes du p\xE5 ventelisten.",
-        bandromBetaling: "Vipps til {telefon}. Leien betales forskuddsvis innen forfall. Merk betalingen med \xABBandrom\xBB og navnet p\xE5 bandet.",
+        bandromBetaling: "Leien betales forskuddsvis innen forfall.",
         bandromRegler: "Rommet skal ryddes etter bruk, og d\xF8ra skal l\xE5ses. Hold lydniv\xE5et innenfor husordensreglene, og respekter de andre leietakernes tider. N\xF8kkelen skal ikke l\xE5nes ut til andre.",
         bandromAvtale: "Leietakeren f\xE5r bruke bandrommet p\xE5 tidene som st\xE5r over. Leieforholdet l\xF8per til det sies opp av en av partene, med oppsigelsestiden over. Ved gjentatte forsinkede betalinger eller brudd p\xE5 reglene kan borettslaget si opp leieforholdet. N\xF8kler leveres tilbake n\xE5r leieforholdet er slutt, og rommet skal da v\xE6re ryddet og i orden.",
         // Oppfølging av betaling: av = bare informasjon. På = forfall per termin, varsel til ansvarlig, avkrysning og purring.
@@ -4064,12 +4138,20 @@ dl.fakta dd { margin: 0; }
       var DAGNAVN = ["s\xF8n", "man", "tir", "ons", "tor", "fre", "l\xF8r"];
       var visDag = (dato) => `${DAGNAVN[ukedag(dato)]} ${L2.visDato(dato)}`;
       var visDager = (fra, til) => fra === til ? visDag(fra) : `${visDag(fra)} \u2013 ${visDag(til)}`;
-      function lagTunstue(db2, post2, config2, { mottakere, logg }) {
+      function lagTunstue(db2, post2, config2, { mottakere, logg, sendMal }) {
         const lenke = (sti) => `${config2.baseUrl}${sti}`;
         const innst = () => hentInnstillinger(db2);
         const navnPaa = (b) => !b ? "" : typeof b === "string" ? b : b.master ? "Masterpassordet" : b.navn;
         const iDag = (naaTid) => naaTid.slice(0, 10);
         const hent = (id) => db2.prepare("SELECT * FROM tunstue WHERE id = ?").get(id);
+        const verdier = (f, ekstra = {}) => ({
+          navn: f.navn,
+          dager: visDager(f.fra, f.til),
+          arrangement: f.arrangement,
+          gjester: f.gjester,
+          lenke: lenke(`/tunstua/b/${f.token}`),
+          ...ekstra
+        });
         const fraToken = (t) => db2.prepare("SELECT * FROM tunstue WHERE token = ?").get(String(t || ""));
         const sperringer = (fraOgMed) => fraOgMed ? db2.prepare("SELECT * FROM tunstue_sperring WHERE til >= ? ORDER BY fra").all(fraOgMed) : db2.prepare("SELECT * FROM tunstue_sperring ORDER BY fra DESC").all();
         function adresser() {
@@ -4157,18 +4239,9 @@ dl.fakta dd { margin: 0; }
           if (resultat.feil) return resultat;
           const f = resultat.foresporsel;
           const { forklaring } = beregnLeie(fra, til, i);
-          post2.send(f.epost, `Foresp\xF8rsel mottatt: tunstua ${visDager(f.fra, f.til)}`, [
-            `Hei ${f.navn},`,
-            "",
-            `Vi har mottatt foresp\xF8rselen din om \xE5 leie tunstua ${visDager(f.fra, f.til)} (${f.arrangement}, omtrent ${f.gjester} personer).`,
-            f.leie !== null ? `Leie: ${kr(f.leie)} (${forklaring}).` : "Leien er ikke fastsatt enn\xE5, og avtales n\xE5r foresp\xF8rselen godkjennes.",
-            "",
-            "Foresp\xF8rselen er ikke en booking f\xF8r den er godkjent. N\xE5r den er godkjent, f\xE5r du e-post med depositum, betaling,",
-            "n\xF8kkel og adgang, og reglene for tunstua.",
-            "",
-            "Her kan du se eller avbestille foresp\xF8rselen:",
-            lenke(`/tunstua/b/${f.token}`)
-          ].join("\n"));
+          sendMal(f.epost, "tunstua.mottatt", verdier(f, {
+            leie: f.leie !== null ? `${kr(f.leie)} (${forklaring})` : "ikke fastsatt enn\xE5, og avtales n\xE5r foresp\xF8rselen godkjennes"
+          }));
           post2.send(ansvarlige(), `Ny foresp\xF8rsel om tunstua: ${visDager(f.fra, f.til)}`, [
             `${f.navn} (${f.adresse}) vil leie tunstua ${visDager(f.fra, f.til)}.`,
             `Arrangement: ${f.arrangement}, omtrent ${f.gjester} personer.`,
@@ -4212,30 +4285,16 @@ dl.fakta dd { margin: 0; }
           db2.prepare(`UPDATE tunstue SET status = 'godkjent', leie = ?, depositum = ?, betaling = ?, nokkel = ?, beskjed = ?, behandlet_av = ?, behandlet_tid = ?
       WHERE id = ?`).run(leie, depositum, betaling, nokkel, beskjed, av, naaTid, f.id);
           const g = hent(f.id);
-          post2.send(g.epost, `Godkjent: tunstua ${visDager(g.fra, g.til)}`, [
-            `Hei ${g.navn},`,
-            "",
-            `Foresp\xF8rselen din om \xE5 leie tunstua ${visDager(g.fra, g.til)} er godkjent.`,
-            "",
-            `Leie: ${kr(g.leie)}`,
-            `Depositum: ${g.depositum ? kr(g.depositum) : "ingen"}`,
-            "",
-            "BETALING",
+          sendMal(g.epost, "tunstua.godkjent", verdier(g, {
+            leie: kr(g.leie),
+            depositum: g.depositum ? kr(g.depositum) : "ingen",
             betaling,
-            "",
-            "N\xD8KKEL OG ADGANG",
             nokkel,
-            beskjed ? `
-BESKJED
+            beskjed: beskjed ? `BESKJED
 ${beskjed}` : "",
-            "",
-            "REGLER FOR TUNSTUA",
-            String(i.tunstueRegler || ""),
-            "",
-            Number(i.tunstueAvbestillDogn) > 0 ? `Avbestilling er gratis frem til ${L2.visTid(avbestillFrist(g, i))} (${i.tunstueAvbestillDogn} d\xF8gn f\xF8r leien starter).` : "Avbestilling er gratis.",
-            "Se bookingen eller avbestill her:",
-            lenke(`/tunstua/b/${g.token}`)
-          ].join("\n"));
+            regler: String(i.tunstueRegler || ""),
+            avbestilling: Number(i.tunstueAvbestillDogn) > 0 ? `Avbestilling er gratis frem til ${L2.visTid(avbestillFrist(g, i))} (${i.tunstueAvbestillDogn} d\xF8gn f\xF8r leien starter).` : "Avbestilling er gratis."
+          }));
           logg(aktor, `Godkjente tunstua ${visDager(g.fra, g.til)} for ${g.navn} (leie ${kr(g.leie)}, depositum ${kr(g.depositum)})`, `/admin/tunstua/${g.id}`, naaTid);
           return { ok: true };
         }
@@ -4243,14 +4302,7 @@ ${beskjed}` : "",
           if (f.status !== "venter") return { feil: ["Foresp\xF8rselen venter ikke p\xE5 godkjenning."] };
           grunn = String(grunn || "").trim().slice(0, 500);
           db2.prepare("UPDATE tunstue SET status = 'avvist', avvist_grunn = ?, behandlet_av = ?, behandlet_tid = ? WHERE id = ?").run(grunn, navnPaa(aktor), naaTid, f.id);
-          post2.send(f.epost, `Ikke godkjent: tunstua ${visDager(f.fra, f.til)}`, [
-            `Hei ${f.navn},`,
-            "",
-            `Foresp\xF8rselen din om \xE5 leie tunstua ${visDager(f.fra, f.til)} ble dessverre ikke godkjent.`,
-            grunn ? `Begrunnelse: ${grunn}` : "",
-            "",
-            "Du er velkommen til \xE5 sende en ny foresp\xF8rsel for andre datoer."
-          ].join("\n"));
+          sendMal(f.epost, "tunstua.ikkeGodkjent", verdier(f, { grunn }));
           logg(aktor, `Avviste tunstua ${visDager(f.fra, f.til)} for ${f.navn}${grunn ? ` (${grunn})` : ""}`, `/admin/tunstua/${f.id}`, naaTid);
           return { ok: true };
         }
@@ -4261,12 +4313,9 @@ ${beskjed}` : "",
           }
           if (aktor && !["venter", "godkjent"].includes(f.status)) return { feil: ["Foresp\xF8rselen er allerede avsluttet."] };
           db2.prepare("UPDATE tunstue SET status = 'avbestilt', behandlet_av = CASE WHEN ? != '' THEN ? ELSE behandlet_av END, behandlet_tid = ? WHERE id = ?").run(navnPaa(aktor), navnPaa(aktor), naaTid, f.id);
-          post2.send(f.epost, `${aktor ? "Kansellert" : "Avbestilt"}: tunstua ${visDager(f.fra, f.til)}`, [
-            `Hei ${f.navn},`,
-            "",
-            aktor ? `Leien av tunstua ${visDager(f.fra, f.til)} er kansellert av borettslaget.` : `Du har avbestilt leien av tunstua ${visDager(f.fra, f.til)}. Avbestillingen er gratis.`,
-            f.leie_betalt || f.depositum_betalt ? "\nDet du har betalt, blir betalt tilbake." : ""
-          ].join("\n"));
+          sendMal(f.epost, aktor ? "tunstua.kansellert" : "tunstua.avbestilt", verdier(f, {
+            tilbakebetaling: f.leie_betalt || f.depositum_betalt ? "Det du har betalt, blir betalt tilbake." : ""
+          }));
           if (!aktor) {
             post2.send(ansvarlige(), `Avbestilt: tunstua ${visDager(f.fra, f.til)}`, [
               `${f.navn} har avbestilt tunstua ${visDager(f.fra, f.til)}.`,
@@ -4295,19 +4344,12 @@ ${beskjed}` : "",
           if (trekk && !grunn) return { feil: ["Skriv hvorfor det trekkes fra depositumet, for eksempel vask eller en skade."] };
           db2.prepare(`UPDATE tunstue SET depositum_retur = ?, depositum_trekk = ?, depositum_trekk_grunn = ?, depositum_retur_av = ?, depositum_retur_tid = ?
       WHERE id = ?`).run(trekk ? "trekk" : "helt", trekk ? belop : 0, trekk ? grunn : "", navnPaa(aktor), naaTid, f.id);
-          post2.send(f.epost, `Depositum for tunstua ${visDager(f.fra, f.til)}`, trekk ? [
-            `Hei ${f.navn},`,
-            "",
-            `Takk for leien av tunstua ${visDager(f.fra, f.til)}.`,
-            `Av depositumet p\xE5 ${kr(f.depositum)} trekkes ${kr(belop)}: ${grunn}`,
-            `Du f\xE5r tilbake ${kr(f.depositum - belop)}.`,
-            "",
-            "Ta kontakt om du har sp\xF8rsm\xE5l."
-          ].join("\n") : [
-            `Hei ${f.navn},`,
-            "",
-            `Takk for leien av tunstua ${visDager(f.fra, f.til)}. Du f\xE5r hele depositumet p\xE5 ${kr(f.depositum)} tilbake.`
-          ].join("\n"));
+          sendMal(f.epost, trekk ? "tunstua.depositumTrekk" : "tunstua.depositumHelt", verdier(f, {
+            depositum: kr(f.depositum),
+            trekk: trekk ? kr(belop) : "",
+            tilbake: kr(f.depositum - (trekk ? belop : 0)),
+            grunn
+          }));
           logg(aktor, trekk ? `Betalte tilbake depositum for tunstua ${visDager(f.fra, f.til)} (${f.navn}) med trekk p\xE5 ${kr(belop)}: ${grunn}` : `Betalte tilbake hele depositumet for tunstua ${visDager(f.fra, f.til)} (${f.navn})`, `/admin/tunstua/${f.id}`, naaTid);
           return { ok: true };
         }
@@ -4389,12 +4431,7 @@ ${beskjed}` : "",
           }
           for (const f of liste("status = 'venter' AND fra <= ?", iDag(naaTid))) {
             db2.prepare("UPDATE tunstue SET status = 'utlopt' WHERE id = ?").run(f.id);
-            post2.send(f.epost, `Foresp\xF8rselen om tunstua ble ikke behandlet: ${visDager(f.fra, f.til)}`, [
-              `Hei ${f.navn},`,
-              "",
-              `Foresp\xF8rselen din om \xE5 leie tunstua ${visDager(f.fra, f.til)} ble dessverre ikke behandlet f\xF8r leien skulle starte, og har falt bort.`,
-              `Beklager! ${i.tunstueKontakt}`
-            ].join("\n"));
+            sendMal(f.epost, "tunstua.utlopt", verdier(f, { kontakt: i.tunstueKontakt || "" }));
             res.utlopt += 1;
           }
           const mnd = Number(i.tunstuaBevarManeder) || 12;
@@ -4516,7 +4553,7 @@ ${beskjed}` : "",
         const er = aktiv === href;
         return html`<a href="${href}" class="${er ? "aktiv" : ""}" ${raa(er ? 'aria-current="page"' : "")}>${ikon(ikonNavn)}<span>${tekst}</span></a>`;
       }
-      var LAAN_STIER = ["/lan", "/tilhengere", "/tunstua", "/bandrom", "/utstyr", "/oversikt", "/bruksanvisninger"];
+      var LAAN_STIER = ["/lan", "/tilhengere", "/tunstua", "/bandrom", "/utstyr", "/oversikt"];
       function laanHjem(config2) {
         return tjenesterFra(config2).nettside ? { href: "/lan", tekst: "L\xE5n og leie" } : { href: "/", tekst: "Til forsiden" };
       }
@@ -4547,7 +4584,7 @@ ${beskjed}` : "",
     ${navLenke("/oversikt", "liste", "Oversikt", aktiv)}`}
     ${logginn}
   </nav>` : "", web && iLaan && meny ? html`<nav class="lan-meny" aria-label="Lån og leie">
-  ${[["/lan", "L\xE5n og leie"], ["/tilhengere", "Tilhengere"], tj.tunstua && ["/tunstua", "Tunstua"], tj.bandrom && ["/bandrom", "Bandrom"], tj.utstyr && ["/utstyr", "Utstyr"], ["/oversikt", "N\xE5r er det booket"], ["/bruksanvisninger", "Bruksanvisninger"]].filter(Boolean).map(([h, t]) => html`<a href="${h}" class="${aktiv === h ? "aktiv" : ""}" ${raa(aktiv === h ? 'aria-current="page"' : "")}>${t}</a>`)}
+  ${[["/lan", "L\xE5n og leie"], ["/tilhengere", "Tilhengere"], tj.tunstua && ["/tunstua", "Tunstua"], tj.bandrom && ["/bandrom", "Bandrom"], tj.utstyr && ["/utstyr", "Utstyr"], ["/oversikt", "N\xE5r er det booket"]].filter(Boolean).map(([h, t]) => html`<a href="${h}" class="${aktiv === h ? "aktiv" : ""}" ${raa(aktiv === h ? 'aria-current="page"' : "")}>${t}</a>`)}
 </nav>` : "", raa(merkTabeller(String(innhold))), web ? html`<a href="/kontakt">Kontakt styret</a>` : config2 && config2.hjemmeside ? html`<a href="${config2.hjemmeside}">Tilbake til hjemmesiden</a>` : "");
       }
       function piler(action, i, antall, navn) {
@@ -4652,9 +4689,12 @@ ${beskjed}` : "",
     <ul class="lenkekort-liste">
       ${kort.map((k) => html`<li><a class="lenkekort" href="${k.href}">${ikon(k.ikon, "ikon stort")}<span><strong>${k.tittel}</strong><span class="${k.ledig ? "ledig-tekst" : ""}">${k.tekst}</span></span>${ikon("pil", "ikon pil")}</a></li>`)}
     </ul>
-    <p class="ogsaa"><a href="/oversikt">Se når alt er booket</a><a href="/bruksanvisninger">Bruksanvisninger</a></p>`, { config: config2, admin, aktiv: tjenesterFra(config2).nettside ? "/lan" : "/" });
+    <p class="ogsaa"><a href="/oversikt">Se når alt er booket</a></p>`, { config: config2, admin, aktiv: tjenesterFra(config2).nettside ? "/lan" : "/" });
       }
-      function liste({ kategori = "tilhenger", tilhengere, naaTid = L2.naa(), config: config2, melding: m, admin = false }) {
+      function bruksPanel(filer2) {
+        return filer2 && filer2.length ? html`<section class="panel bruks" id="bruksanvisninger"><h2>${ikon("fil")}Bruksanvisninger</h2>${filListe(filer2)}</section>` : "";
+      }
+      function liste({ kategori = "tilhenger", tilhengere, filer: filer2 = [], naaTid = L2.naa(), config: config2, melding: m, admin = false }) {
         const utstyr = kategori === "utstyr";
         const hvor = (t) => t.hentested ? `hentes ved ${t.hentested.charAt(0).toLowerCase()}${t.hentested.slice(1)}` : "";
         return layout(utstyr ? "Utstyr" : "Tilhengere", html`
@@ -4676,6 +4716,7 @@ ${beskjed}` : "",
         ${t.ute_av_drift ? "" : t.kan_bookes === 0 ? html`<a class="knapp sekundar" href="${L2.ord(t).side}" aria-label="Les om ${t.navn}">Les mer</a>` : html`<a class="knapp" href="${L2.ord(t).side}#book" aria-label="Book ${t.navn}">Book</a>`}
       </li>`)}
     </ul>
+    ${bruksPanel(filer2)}
     ${utstyr ? "" : html`<section class="husk">
       <h2>${ikon("sjekk", "ikon")}Viktig å huske</h2>
       <ul>
@@ -4789,8 +4830,8 @@ ${beskjed}` : "",
         const godkjennes = utstyr ? Boolean(t.krev_godkjenning) : innst.krevGodkjenning === "1";
         return layout(t.navn, html`
     <p class="smule"><a href="${o.liste}">← ${utstyr ? "Utstyr" : "Tilhengere"}</a></p>
-    ${utstyr && t.kan_bookes === 0 ? utenBooking(t, apneFeil, filer2, status) : html(_c || (_c = __template(['<div class="topp-info">\n      ', "\n      <div>\n        <h1>", " ", "</h1>\n        ", "\n        ", "\n        ", "\n      </div>\n    </div>\n    ", "\n    ", "\n    ", '\n\n    <div class="to-deler">\n    <section class="panel">\n      <h2>Tilgjengelighet</h2>\n      ', "\n      ", "\n      ", '\n    </section>\n\n    <section id="book" class="panel">\n      <h2>Book ', "</h2>\n      ", '\n    <script src="/static/maaned.js"><\/script>\n    </section>\n    </div>\n    ', ""])), tilhengerBilde(t, "stor"), t.navn, statusMerke(status), t.beskrivelse ? html`<p>${t.beskrivelse}</p>` : "", fakta(t), tekniskTilstand(t, apneFeil), kritisk.length && !t.ute_av_drift ? html`<div class="varsel feil"><strong>Obs: det er meldt en kritisk feil</strong> som ikke er utbedret ennå. ${utstyr ? "Utstyrsansvarlig" : "De tekniske"} vurderer om ${o.den} må settes ut av drift. Sjekk ${utstyr ? "det" : "den"} ekstra nøye før bruk.</div>` : "", t.ute_av_drift ? html`<div class="varsel feil"><strong>Ute av drift.</strong> ${t.drift_kommentar || `${o.Den} kan ikke bookes f\xF8r feilen er utbedret.`}</div>` : "", apneFeil.length ? html`<div class="varsel info"><strong>Kjente feil eller mangler:</strong><ul>${apneFeil.map((f) => html`<li>${punktNavn(f.punkt)} (${L2.ALVORLIGHET[f.alvorlighet].toLowerCase()}): ${f.beskrivelse}</li>`)}</ul></div>` : "", kalender(dager, naaTid), sperringer.length ? html`<p><strong>Sperret:</strong> ${sperringer.map((x, i) => html`${i ? "; " : ""}${L2.visPeriode(x.fra, x.til)}${x.grunn ? ` (${x.grunn})` : ""}`)}</p>` : "", perioder.length ? html`<details class="perioder"><summary>Vis bookede perioder (${perioder.length})</summary>
-        <ul>${perioder.map((p) => html`<li>${L2.visPeriode(p.fra, p.til)}${p.status === "venter" ? " (venter p\xE5 godkjenning)" : ""}</li>`)}</ul></details>` : "", t.navn, t.ute_av_drift ? html`<p>Booking er stengt mens ${o.den} er ute av drift.</p>` : html(_b || (_b = __template(["\n      ", '\n      <form method="post" action="', '/book" class="skjema">\n        <div class="to-kol tider">\n          ', "\n          ", "\n        </div>\n        ", "\n        ", '\n        <label>Fullt navn<input name="navn" autocomplete="name" required value="', '"></label>\n        <div class="to-kol">\n          <label>Telefon<input name="telefon" type="tel" autocomplete="tel" inputmode="tel" required placeholder="8 siffer" value="', '"></label>\n          <label>E-post<input name="epost" type="text" inputmode="email" autocapitalize="off" spellcheck="false" autocomplete="email" required value="', '"></label>\n        </div>\n        ', '\n        <p class="hjelp">Navn, telefon, adresse og e-post brukes bare til \xE5 gjennomf\xF8re l\xE5net og f\xF8lge opp eventuelle skader. Den som l\xE5ner rett f\xF8r eller etter deg, kan se navnet og telefonnummeret ditt. Les mer i <a href="/personvern">personvernerkl\xE6ringen</a>.</p>\n        <button class="knapp">Book</button>\n      </form>\n      <div class="infoboks">', "<div><strong>Henting og levering</strong>\n        <p>", "", '</p></div></div>\n      <script src="/static/kalender.js"><\/script>\n      <script src="/static/adresse.js"><\/script>'])), feilliste(feil), o.side, tidsfelt("fra", "Fra dato og tid", skjema), tidsfelt("til", "Til dato og tid", skjema), Number(innst.maksDager) > 0 ? html`<p class="hjelp">Et lån kan vare maks ${innst.maksDager} døgn.</p>` : "", godkjennes ? html`<p class="hjelp">Bookinger godkjennes ${utstyr ? "av utstyrsansvarlig" : "av styret"}. Du får e-post når bookingen er godkjent.</p>` : "", skjema.navn || "", skjema.telefon || "", skjema.epost || "", adressefelt(adresser, skjema.adresse, "Adressen din"), ikon("info"), t.hentested ? `${o.Den} hentes ved ${t.hentested.charAt(0).toLowerCase()}${t.hentested.slice(1)}. ` : "", utstyr ? "Lever det i samme stand som da du hentet det, og svar p\xE5 om det er i orden." : "Lever den i samme stand som da du hentet den, og fyll ut rapporten etter l\xE5n."), filer2.length ? html`<section class="panel"><h2>Bruksanvisninger</h2>${filListe(filer2)}</section>` : "")}`, { config: config2, admin, aktiv: o.liste });
+    ${utstyr && t.kan_bookes === 0 ? utenBooking(t, apneFeil, filer2, status) : html(_c || (_c = __template(['<div class="topp-info">\n      ', "\n      <div>\n        <h1>", " ", "</h1>\n        ", "\n        ", "\n        ", "\n      </div>\n    </div>\n    ", "\n    ", "\n    ", '\n\n    <div class="to-deler">\n    <section class="panel">\n      <h2>Tilgjengelighet</h2>\n      ', "\n      ", "\n      ", '\n    </section>\n\n    <section id="book" class="panel">\n      <h2>Book ', "</h2>\n      ", '\n    <script src="/static/maaned.js"><\/script>\n    </section>\n    </div>\n    ', ""])), tilhengerBilde(t, "stor"), t.navn, statusMerke(status), t.beskrivelse ? html`<p>${t.beskrivelse}</p>` : "", fakta(t), tekniskTilstand(t, apneFeil), kritisk.length && !t.ute_av_drift ? html`<div class="varsel feil"><strong>Obs: det er meldt en kritisk feil</strong> som ikke er utbedret ennå. De tekniske vurderer om ${o.den} må settes ut av drift. Sjekk ${utstyr ? "det" : "den"} ekstra nøye før bruk.</div>` : "", t.ute_av_drift ? html`<div class="varsel feil"><strong>Ute av drift.</strong> ${t.drift_kommentar || `${o.Den} kan ikke bookes f\xF8r feilen er utbedret.`}</div>` : "", apneFeil.length ? html`<div class="varsel info"><strong>Kjente feil eller mangler:</strong><ul>${apneFeil.map((f) => html`<li>${punktNavn(f.punkt)} (${L2.ALVORLIGHET[f.alvorlighet].toLowerCase()}): ${f.beskrivelse}</li>`)}</ul></div>` : "", kalender(dager, naaTid), sperringer.length ? html`<p><strong>Sperret:</strong> ${sperringer.map((x, i) => html`${i ? "; " : ""}${L2.visPeriode(x.fra, x.til)}${x.grunn ? ` (${x.grunn})` : ""}`)}</p>` : "", perioder.length ? html`<details class="perioder"><summary>Vis bookede perioder (${perioder.length})</summary>
+        <ul>${perioder.map((p) => html`<li>${L2.visPeriode(p.fra, p.til)}${p.status === "venter" ? " (venter p\xE5 godkjenning)" : ""}</li>`)}</ul></details>` : "", t.navn, t.ute_av_drift ? html`<p>Booking er stengt mens ${o.den} er ute av drift.</p>` : html(_b || (_b = __template(["\n      ", '\n      <form method="post" action="', '/book" class="skjema">\n        <div class="to-kol tider">\n          ', "\n          ", "\n        </div>\n        ", "\n        ", '\n        <label>Fullt navn<input name="navn" autocomplete="name" required value="', '"></label>\n        <div class="to-kol">\n          <label>Telefon<input name="telefon" type="tel" autocomplete="tel" inputmode="tel" required placeholder="8 siffer" value="', '"></label>\n          <label>E-post<input name="epost" type="text" inputmode="email" autocapitalize="off" spellcheck="false" autocomplete="email" required value="', '"></label>\n        </div>\n        ', '\n        <p class="hjelp">Navn, telefon, adresse og e-post brukes bare til \xE5 gjennomf\xF8re l\xE5net og f\xF8lge opp eventuelle skader. Den som l\xE5ner rett f\xF8r eller etter deg, kan se navnet og telefonnummeret ditt. Les mer i <a href="/personvern">personvernerkl\xE6ringen</a>.</p>\n        <button class="knapp">Book</button>\n      </form>\n      <div class="infoboks">', "<div><strong>Henting og levering</strong>\n        <p>", "", '</p></div></div>\n      <script src="/static/kalender.js"><\/script>\n      <script src="/static/adresse.js"><\/script>'])), feilliste(feil), o.side, tidsfelt("fra", "Fra dato og tid", skjema), tidsfelt("til", "Til dato og tid", skjema), Number(innst.maksDager) > 0 ? html`<p class="hjelp">Et lån kan vare maks ${innst.maksDager} døgn.</p>` : "", godkjennes ? html`<p class="hjelp">Bookinger godkjennes ${utstyr ? "av de tekniske" : "av styret"}. Du får e-post når bookingen er godkjent.</p>` : "", skjema.navn || "", skjema.telefon || "", skjema.epost || "", adressefelt(adresser, skjema.adresse, "Adressen din"), ikon("info"), t.hentested ? `${o.Den} hentes ved ${t.hentested.charAt(0).toLowerCase()}${t.hentested.slice(1)}. ` : "", utstyr ? "Lever det i samme stand som da du hentet det, og svar p\xE5 om det er i orden." : "Lever den i samme stand som da du hentet den, og fyll ut rapporten etter l\xE5n."), filer2.length ? html`<section class="panel"><h2>Bruksanvisninger</h2>${filListe(filer2)}</section>` : "")}`, { config: config2, admin, aktiv: o.liste });
       }
       function utenBooking(t, apneFeil, filer2, status) {
         const hvor = t.hentested ? `hentes i ${t.hentested.charAt(0).toLowerCase()}${t.hentested.slice(1)}` : "hentes n\xE5r du trenger det";
@@ -4997,20 +5038,28 @@ ${beskjed}` : "",
         const grense = grenseFor(innst.visForrigeTimer, innst.visNesteTimer);
         const grenseUtstyr = grenseFor(innst.utstyrVisForrigeTimer, innst.utstyrVisNesteTimer);
         const kontakt = config2.kontaktEpost ? html`<a href="mailto:${config2.kontaktEpost}">${config2.kontaktEpost}</a>` : "styret";
-        const deler = [tj.nettside && ["nettside", "Nettsiden og kontaktskjemaet"], ["tilhenger", "L\xE5n av tilhenger"], tj.tunstua && ["tunstua", "Leie av tunstua"], ["bandrom", "Leie av bandrommet"], tj.utstyr && ["utstyr", "L\xE5n av utstyr"], ["felles", "Gjelder alt"], ["innlogging", "For dem som logger inn"]].filter(Boolean);
+        const deler = [tj.nettside && ["nettside", "Nettsiden, kontaktskjemaet og e-postlisten"], ["tilhenger", "L\xE5n av tilhenger"], tj.tunstua && ["tunstua", "Leie av tunstua"], ["bandrom", "Leie av bandrommet"], tj.utstyr && ["utstyr", "L\xE5n av utstyr"], ["felles", "Gjelder alt"], ["innlogging", "For dem som logger inn"]].filter(Boolean);
         return layout("Personvern", html`
     <h1>Personvern</h1>
     <p class="ingress">Hvilke opplysninger om deg som lagres, hvorfor, hvem som ser dem og hvor lenge. ${bl} er ansvarlig for opplysningene. Spørsmål om personvern sendes til ${kontakt}.</p>
     <nav class="innhold-liste" aria-label="Innhold"><strong>Hopp til:</strong> ${deler.map(([id, navn], i) => html`${i ? " \xB7 " : ""}<a href="#${id}">${navn}</a>`)}</nav>
 
     ${tj.nettside ? html`<section id="nettside" class="pv-del">
-      <h2>${ikon("hus")} Nettsiden og kontaktskjemaet</h2>
+      <h2>${ikon("hus")} Nettsiden, kontaktskjemaet og e-postlisten</h2>
       <h3 id="kontaktskjema">Kontaktskjemaet</h3>
       <p>Når du sender en melding, går navnet, e-posten, meldingen og eventuelt telefonnummeret og adressen din på e-post til styret (og de styret har valgt skal få meldingene). Formålet er å kunne svare deg og følge opp saken. Meldingen lagres ikke på nettsiden, men en kopi ligger i e-postloggen og slettes etter ${mnd(Number(innst.bevarManeder) || 12)}. E-postene styret har fått, lagres i styrets e-post så lenge de trengs til saken.</p>
       <h3>Kontaktpersoner på nettsiden</h3>
       <p>Under «Kontakt» vises navn og funksjon for styret og tunkontaktene. Mobil og e-post vises bare når personen har sagt ja til det. Unntaket er <strong>styreleder</strong>: styreleders navn, mobilnummer og e-post vises alltid på nettsiden og på forsiden, fordi beboerne og andre må kunne nå borettslaget. Det er en del av vervet. Når noen slutter i vervet, fjernes opplysningene fra nettsiden.</p>
       <h3>Nyheter og sider</h3>
       <p>Nyhetene og sidene skrives av styret og webredaktøren. Det lagres hvem som endret hva og når, og tidligere versjoner tas vare på, slik at feil kan rettes. Skriv ikke personopplysninger om beboere i nyhetene.</p>
+      <h3 id="epostliste">E-postlisten for nyheter</h3>
+      <p>Melder du deg på nyhetene, lagres e-postadressen din, når du meldte deg på og når du bekreftet. Formålet er å sende deg nyhetene fra styret. Grunnlaget er samtykket ditt (personvernforordningen artikkel 6 nr. 1 bokstav a).</p>
+      <ul>
+        <li>Du må bekrefte påmeldingen med en lenke vi sender på e-post. Er den ikke bekreftet innen 7 dager, slettes adressen.</li>
+        <li>Hver e-post har en lenke for å melde seg av. Da slettes adressen med en gang. Du kan også be styret slette den.</li>
+        <li>Adressen brukes bare til nyhetene, deles ikke med andre og vises ikke på nettsiden. Styret og webredaktøren ser listen.</li>
+        <li>E-postene som er sendt, ligger i e-postloggen og slettes etter ${mnd(Number(innst.bevarManeder) || 12)}.</li>
+      </ul>
       <p>Nettsiden bruker ingen informasjonskapsler (cookies), statistikk eller sporing for dem som besøker den.</p>
     </section>` : ""}
 
@@ -5084,7 +5133,7 @@ ${beskjed}` : "",
       <h3>Hvem ser hva</h3>
       <ul>
         <li><strong>Andre beboere</strong> ser aldri adressen eller e-posten din. Den som låner rett før eller etter deg, ser navnet og telefonnummeret ditt når det er ${grenseUtstyr} mellom lånene.</li>
-        <li><strong>Utstyrsansvarlige og styret</strong> ser lånene med kontaktopplysninger, og feilene du melder.</li>
+        <li><strong>De tekniske og styret</strong> ser lånene med kontaktopplysninger, og feilene du melder.</li>
       </ul>
       <h3>Hvor lenge</h3>
       <ul>
@@ -5111,7 +5160,7 @@ ${beskjed}` : "",
 
     <section id="innlogging" class="pv-del">
       <h2>${ikon("las")} For dem som logger inn</h2>
-      <p>Gjelder styret, de tekniske${tj.tunstua ? ", tunstueansvarlige" : ""}, utstyrsansvarlige og webredaktøren. Det lagres navn, e-post, telefonnummer (valgfritt), roller, hvilke e-poster de vil ha, og passordet i kryptert form (det kan ikke leses av noen). Det lagres også hvem som har gjort hva, for eksempel godkjent en leie eller markert en feil som utbedret, slik at styret kan følge opp. Navnene vises ikke for beboerne, med mindre personen også står som kontaktperson på nettsiden (se over). Rapporter og sikkerhetskopier som lastes ned, registreres i loggen; sikkerhetskopien «Alt» og rapporter «med navn» kan bare lastes ned av styret og de ansvarlige, og skal lagres trygt. En bruker som slutter, deaktiveres; navnet blir stående i historikken.</p>
+      <p>Gjelder styret, de tekniske${tj.tunstua ? ", tunstueansvarlige" : ""}, og webredaktøren. Det lagres navn, e-post, telefonnummer (valgfritt), roller, hvilke e-poster de vil ha, og passordet i kryptert form (det kan ikke leses av noen). Det lagres også hvem som har gjort hva, for eksempel godkjent en leie eller markert en feil som utbedret, slik at styret kan følge opp. Navnene vises ikke for beboerne, med mindre personen også står som kontaktperson på nettsiden (se over). Rapporter og sikkerhetskopier som lastes ned, registreres i loggen; sikkerhetskopien «Alt» og rapporter «med navn» kan bare lastes ned av styret og de ansvarlige, og skal lagres trygt. En bruker som slutter, deaktiveres; navnet blir stående i historikken.</p>
       <p>De som logger inn, får én informasjonskapsel som bare holder dem innlogget, i 12 timer, eller i 30 dager hvis de velger «Husk meg på denne enheten».</p>
     </section>`, { config: config2, admin });
       }
@@ -5167,8 +5216,8 @@ ${beskjed}` : "",
         return [d !== "" ? `${TS2.kr(Number(d))} per d\xF8gn` : "", h !== "" ? `${TS2.kr(Number(h))} for en helg (fredag til s\xF8ndag)` : ""].filter(Boolean).join(", eller ") + ".";
       }
       var _f;
-      function tunstueSide({ innst, naaTid, dager, sisteDato, adresser, skjema = {}, feil, config: config2, admin = false }) {
-        return layout("Tunstua", html(_f || (_f = __template(['\n    <p class="smule"><a href="/">\u2190 Til forsiden</a></p>\n    <h1>Lei tunstua</h1>\n    ', '\n    <dl class="fakta stor">\n      <div><dt>Leie</dt><dd>', "</dd></div>\n      <div><dt>Lengste leie</dt><dd>", " d\xF8gn. Lengre leie avtales direkte: ", "</dd></div>\n      <div><dt>Avbestilling</dt><dd>Gratis", '.</dd></div>\n    </dl>\n\n    <div class="to-deler">\n    <section class="panel">\n      <h2>Ledige datoer</h2>\n      ', '\n    </section>\n\n    <section id="foresporsel" class="panel">\n      <h2>Send foresp\xF8rsel</h2>\n      <p>Bare beboere i borettslaget kan leie tunstua. Foresp\xF8rselen er ikke en booking f\xF8r den er godkjent. N\xE5r den er godkjent, f\xE5r du e-post om depositum, betaling, n\xF8kkel og regler.</p>\n      ', '\n      <form method="post" action="/tunstua" class="skjema" id="tunstueskjema"\n        data-dogn="', '" data-helg="', '" data-maks="', '">\n        <div class="to-kol">\n          <label>F\xF8rste dag', "</label>\n          <label>Siste dag (tom = bare \xE9n dag)", '</label>\n        </div>\n        <p class="leiepris" id="leiepris" aria-live="polite">Velg datoer for \xE5 se hva leien blir.</p>\n        <div class="to-kol">\n          <label>Hva skal tunstua brukes til?<input name="arrangement" required maxlength="200" placeholder="F.eks. bursdag, dugnadsm\xF8te" value="', '"></label>\n          <label>Omtrent hvor mange kommer?<input name="gjester" type="number" min="1" max="500" required value="', '"></label>\n        </div>\n        <div class="to-kol">\n          <label>Fullt navn<input name="navn" required autocomplete="name" value="', '"></label>\n          <label>Telefon<input name="telefon" type="tel" required autocomplete="tel" value="', '"></label>\n        </div>\n        <div class="to-kol">\n          <label>E-post<input name="epost" type="text" inputmode="email" autocapitalize="off" spellcheck="false" required autocomplete="email" value="', '"></label>\n        </div>\n        ', '\n        <p class="hjelp">Opplysningene brukes bare til \xE5 behandle leien. Se <a href="/personvern">personvernerkl\xE6ringen</a>.</p>\n        <button class="knapp">Send foresp\xF8rsel</button>\n      </form>\n    </section>\n    </div>\n    <script src="/static/kalender.js"><\/script>\n    <script src="/static/maaned.js"><\/script>\n    <script src="/static/adresse.js"><\/script>\n    <script src="/static/tunstua.js"><\/script>'])), avsnitt(innst.tunstueInfo, "ingress"), prisTekst(innst), innst.tunstueMaksDager, innst.tunstueKontakt, Number(innst.tunstueAvbestillDogn) > 0 ? ` frem til ${innst.tunstueAvbestillDogn} d\xF8gn f\xF8r` : "", tunstueKalender(dager, naaTid, sisteDato, Number(innst.tunstueMaksManeder) || 6), feilliste(feil), innst.tunstuePrisDogn, innst.tunstuePrisHelg, innst.tunstueMaksDager, datofelt("fraDato", skjema.fraDato, { required: true }), datofelt("tilDato", skjema.tilDato), skjema.arrangement || "", skjema.gjester || "", skjema.navn || "", skjema.telefon || "", skjema.epost || "", adressefelt(adresser, skjema.adresse, "Adressen din")), { config: config2, admin, aktiv: "/tunstua" });
+      function tunstueSide({ innst, naaTid, dager, sisteDato, adresser, filer: filer2 = [], skjema = {}, feil, config: config2, admin = false }) {
+        return layout("Tunstua", html(_f || (_f = __template(['\n    <p class="smule"><a href="/">\u2190 Til forsiden</a></p>\n    <h1>Lei tunstua</h1>\n    ', '\n    <dl class="fakta stor">\n      <div><dt>Leie</dt><dd>', "</dd></div>\n      <div><dt>Lengste leie</dt><dd>", " d\xF8gn. Lengre leie avtales direkte: ", "</dd></div>\n      <div><dt>Avbestilling</dt><dd>Gratis", '.</dd></div>\n    </dl>\n\n    <div class="to-deler">\n    <section class="panel">\n      <h2>Ledige datoer</h2>\n      ', '\n    </section>\n\n    <section id="foresporsel" class="panel">\n      <h2>Send foresp\xF8rsel</h2>\n      <p>Bare beboere i borettslaget kan leie tunstua. Foresp\xF8rselen er ikke en booking f\xF8r den er godkjent. N\xE5r den er godkjent, f\xE5r du e-post om depositum, betaling, n\xF8kkel og regler.</p>\n      ', '\n      <form method="post" action="/tunstua" class="skjema" id="tunstueskjema"\n        data-dogn="', '" data-helg="', '" data-maks="', '">\n        <div class="to-kol">\n          <label>F\xF8rste dag', "</label>\n          <label>Siste dag (tom = bare \xE9n dag)", '</label>\n        </div>\n        <p class="leiepris" id="leiepris" aria-live="polite">Velg datoer for \xE5 se hva leien blir.</p>\n        <div class="to-kol">\n          <label>Hva skal tunstua brukes til?<input name="arrangement" required maxlength="200" placeholder="F.eks. bursdag, dugnadsm\xF8te" value="', '"></label>\n          <label>Omtrent hvor mange kommer?<input name="gjester" type="number" min="1" max="500" required value="', '"></label>\n        </div>\n        <div class="to-kol">\n          <label>Fullt navn<input name="navn" required autocomplete="name" value="', '"></label>\n          <label>Telefon<input name="telefon" type="tel" required autocomplete="tel" value="', '"></label>\n        </div>\n        <div class="to-kol">\n          <label>E-post<input name="epost" type="text" inputmode="email" autocapitalize="off" spellcheck="false" required autocomplete="email" value="', '"></label>\n        </div>\n        ', '\n        <p class="hjelp">Opplysningene brukes bare til \xE5 behandle leien. Se <a href="/personvern">personvernerkl\xE6ringen</a>.</p>\n        <button class="knapp">Send foresp\xF8rsel</button>\n      </form>\n    </section>\n    </div>\n    ', '\n    <script src="/static/kalender.js"><\/script>\n    <script src="/static/maaned.js"><\/script>\n    <script src="/static/adresse.js"><\/script>\n    <script src="/static/tunstua.js"><\/script>'])), avsnitt(innst.tunstueInfo, "ingress"), prisTekst(innst), innst.tunstueMaksDager, innst.tunstueKontakt, Number(innst.tunstueAvbestillDogn) > 0 ? ` frem til ${innst.tunstueAvbestillDogn} d\xF8gn f\xF8r` : "", tunstueKalender(dager, naaTid, sisteDato, Number(innst.tunstueMaksManeder) || 6), feilliste(feil), innst.tunstuePrisDogn, innst.tunstuePrisHelg, innst.tunstueMaksDager, datofelt("fraDato", skjema.fraDato, { required: true }), datofelt("tilDato", skjema.tilDato), skjema.arrangement || "", skjema.gjester || "", skjema.navn || "", skjema.telefon || "", skjema.epost || "", adressefelt(adresser, skjema.adresse, "Adressen din"), bruksPanel(filer2)), { config: config2, admin, aktiv: "/tunstua" });
       }
       function tunstueStatus(f) {
         return html`<span class="merkelapp ts-${f.status}">${TS2.STATUS[f.status] || f.status}</span>`;
@@ -5248,27 +5297,29 @@ ${beskjed}` : "",
       }
       function adminGrupper(b) {
         const g = [];
-        if (erTeknisk(b)) g.push({ navn: "Tilhengere", faner: [["/admin", "Oversikt"], erStyret(b) && ["/admin/innstillinger", "Innstillinger"]] });
+        if (erTeknisk(b)) g.push({ navn: "Tilhengere", faner: [["/admin", "Oversikt"], erStyret(b) && ["/admin/innstillinger", "Innstillinger"], ["/admin/eposttekster/tilhenger", "E-posttekster"]] });
         if (erTunstue(b)) {
           g.push({ navn: "Tunstua", faner: [
             ["/admin/tunstua", "Foresp\xF8rsler og leier"],
             ["/admin/tunstua/innstillinger", "Innstillinger"],
             ["/admin/bandrom", "Bandrom"],
             ["/admin/bandrom/innstillinger", "Innstillinger bandrom"],
+            ["/admin/eposttekster/tunstua", "E-posttekster"],
             erStyret(b) && ["/admin/adresser", "Adresser"]
           ] });
         }
-        if (erUtstyr(b)) g.push({ navn: "Utstyr", faner: [["/admin/utstyr", "Oversikt"], ["/admin/utstyr/innstillinger", "Innstillinger"]] });
+        if (erUtstyr(b)) g.push({ navn: "Utstyr", faner: [["/admin/utstyr", "Oversikt"], ["/admin/utstyr/innstillinger", "Innstillinger"], ["/admin/eposttekster/utstyr", "E-posttekster"]] });
         if (erWeb(b)) {
           g.push({ navn: "Nettside", faner: [
             ["/admin/nettside", "Sider"],
             ["/admin/nettside/nyheter", "Nyheter"],
+            ["/admin/nettside/epostliste", "E-postliste"],
             ["/admin/nettside/forside", "Forside og bilder"],
             erStyret(b) && ["/admin/nettside/kontaktskjema", "Kontaktskjema"],
             kanKopi(b, "nettside") && ["/admin/sikkerhetskopi", "Sikkerhetskopi"]
           ] });
         }
-        if (erAnsvarlig(b)) g.push({ navn: "Bruksanvisninger", faner: [["/admin/bruksanvisninger", "Bruksanvisninger"]] });
+        if (erAnsvarlig(b) || erWeb(b)) g.push({ navn: "Bruksanvisninger", faner: [["/admin/bruksanvisninger", "Bruksanvisninger"]] });
         if (kanRapport(b, "teknisk") || kanRapport(b, "tunstua") || kanRapport(b, "bandrom")) g.push({ navn: "Rapporter", faner: [["/admin/rapporter", "Rapporter (PDF)"]] });
         if (erStyret(b)) {
           g.push({ navn: "Brukere", faner: [["/admin/brukere", "Brukere"]] });
@@ -5531,9 +5582,8 @@ ${beskjed}` : "",
       }
       var ROLLE_HJELP = {
         styre: "alt, ogs\xE5 brukere, innstillinger, godkjenning, nettsiden og sikkerhetskopi",
-        teknisk: "feil, drift, sperring og opplysningene om tilhengerne, tekniske rapporter",
-        tunstue: "foresp\xF8rsler, betaling, depositum, sperring og priser for tunstua, og leieforholdene i bandrommet",
-        utstyr: "utstyret, l\xE5nene av det, godkjenning og feil",
+        teknisk: "tilhengerne og utstyret: feil, drift, sperring, godkjenning av utstyrsl\xE5n, bruksanvisninger og tekniske rapporter",
+        tunstue: "foresp\xF8rsler, betaling, depositum, sperring og priser for tunstua, leieforholdene i bandrommet, og bruksanvisninger og e-posttekster for begge",
         web: "bare nettsiden: sider, nyheter, bilder og vedlegg. Ser ingen bookinger eller personopplysninger"
       };
       var _g;
@@ -5932,6 +5982,7 @@ ${beskjed}` : "",
       }
       module.exports = {
         adminKanseller,
+        bruksPanel,
         piler,
         ikon,
         melding,
@@ -6420,6 +6471,7 @@ ${xref}
         aar: { navn: "per \xE5r", mnd: 12 }
       };
       var forsteForfall = (l) => l.forste_forfall || l.start;
+      var BETALINGSMAATER = { vipps: "Vipps", konto: "Bankoverf\xF8ring (kontonummer)" };
       var kr = (n) => `${Number(n || 0).toLocaleString("nb-NO").replace(/\u00a0/g, " ")} kr`;
       var KL = /^([01]\d|2[0-3]):[0-5]\d$/;
       function tidTekst(l) {
@@ -6439,7 +6491,7 @@ ${xref}
         d.setDate(d.getDate() + dager);
         return L2.tilLokal(d).slice(0, 10);
       }
-      function lagBandrom(db2, post2, config2, { mottakere, logg }) {
+      function lagBandrom(db2, post2, config2, { mottakere, logg, sendMal }) {
         const lenke = (sti) => `${config2.baseUrl}${sti}`;
         const innst = () => hentInnstillinger(db2);
         const navnPaa = (b) => !b ? "" : typeof b === "string" ? b : b.master ? "Masterpassordet" : b.navn;
@@ -6458,10 +6510,32 @@ ${xref}
           if (!til.length && config2.kontaktEpost) til.push(config2.kontaktEpost);
           return til;
         }
-        function betalingTekst(i = innst()) {
-          const nr = String(i.bandromVipps || "").trim() || String(i.tunstueVipps || "").trim();
-          return String(i.bandromBetaling || "").replace(/\{telefon\}/g, nr || "nummeret du f\xE5r av tunstueansvarlig");
+        function betaling(l = null, i = innst()) {
+          const maate = (l && BETALINGSMAATER[l.betaling_maate] ? l.betaling_maate : "") || (BETALINGSMAATER[i.bandromBetalingMaate] ? i.bandromBetalingMaate : "vipps");
+          const standardNr = maate === "konto" ? String(i.bandromKonto || "").trim() : String(i.bandromVipps || "").trim() || String(i.tunstueVipps || "").trim();
+          const nr = String(l && l.betaling_nr || "").trim() || standardNr;
+          const mal = String(i.bandromMerk || STANDARD_INNSTILLINGER.bandromMerk);
+          const merk2 = String(l && l.betaling_merk || "").trim() || mal.replace(/\{band\}/g, l ? l.band || l.navn : "").replace(/\s+/g, " ").trim();
+          const ogBand = !l && /\{band\}/.test(mal);
+          return { maate, nr, merk: merk2, ogBand, egen: Boolean(l && (l.betaling_maate || l.betaling_nr || l.betaling_merk)) };
         }
+        function betalingTekst(l = null, i = innst()) {
+          const b = betaling(l, i);
+          const hvor = b.maate === "konto" ? `Bankoverf\xF8ring til kontonummer ${b.nr || "(du f\xE5r kontonummeret av tunstueansvarlig)"}` : `Vipps til ${b.nr || "nummeret du f\xE5r av tunstueansvarlig"}`;
+          const ekstra = String(i.bandromBetaling || "").replace(/\{telefon\}/g, b.nr || "").trim();
+          const merk2 = b.merk ? `Merk betalingen med \xAB${b.merk}\xBB${b.ogBand ? " og navnet p\xE5 bandet" : ""}.` : b.ogBand ? "Merk betalingen med navnet p\xE5 bandet." : "";
+          return [`${hvor}.`, merk2, ekstra].filter(Boolean).join(" ");
+        }
+        const verdier = (l, ekstra = {}) => ({
+          navn: l.navn,
+          band: l.band || l.navn,
+          du: l.band ? `Du og ${l.band}` : "Du",
+          onske: l.onske || "",
+          lenke: lenke(`/bandrom/b/${l.token}`),
+          fasttid: l.ukedag ? tidTekst(l) : "",
+          start: l.start ? L2.visDato(l.start) : "",
+          ...ekstra
+        });
         const leieTekst = (l) => l.leie === null || l.leie === void 0 ? "Ikke fastsatt" : `${kr(l.leie)} ${(PERIODER[l.periode] || PERIODER.maaned).navn}`;
         function ukeplan() {
           const plan = {};
@@ -6512,16 +6586,7 @@ ${xref}
           );
           const l = hent(Number(r.lastInsertRowid));
           const venteliste = status === "venteliste";
-          post2.send(l.epost, venteliste ? "Du st\xE5r p\xE5 ventelisten til bandrommet" : "Foresp\xF8rsel om bandrommet er mottatt", [
-            `Hei ${l.navn},`,
-            "",
-            venteliste ? "Takk for foresp\xF8rselen. Alle plassene i bandrommet er tatt n\xE5, s\xE5 du st\xE5r p\xE5 ventelisten. Du f\xE5r e-post n\xE5r en plass blir ledig." : "Takk for foresp\xF8rselen om \xE5 leie bandrommet. Tunstueansvarlig ser p\xE5 den og tar kontakt.",
-            "",
-            `\xD8nsket tid og bruk: ${l.onske}`,
-            "",
-            "Her ser du foresp\xF8rselen, og kan trekke den:",
-            lenke(`/bandrom/b/${l.token}`)
-          ].join("\n"));
+          sendMal(l.epost, venteliste ? "bandrom.ventelisteSkjema" : "bandrom.mottatt", verdier(l));
           post2.send(ansvarlige(), venteliste ? `Ny p\xE5 ventelisten til bandrommet: ${visNavn(l)}` : `Ny foresp\xF8rsel om bandrommet: ${visNavn(l)}`, [
             `${l.navn}${l.band ? ` (${l.band})` : ""} vil leie bandrommet.`,
             `Adresse: ${l.adresse}${l.beboer ? " (bor i borettslaget)" : ""}`,
@@ -6565,7 +6630,10 @@ ${lenke(`/admin/bandrom/${l.id}`)}`);
             leie: kroner(skjema.leie),
             periode: PERIODER[skjema.periode] ? skjema.periode : "maaned",
             nokler: felt("nokler", 200),
-            notat: felt("notat", 2e3)
+            notat: felt("notat", 2e3),
+            betaling_maate: BETALINGSMAATER[skjema.betaling_maate] ? skjema.betaling_maate : "",
+            betaling_nr: felt("betaling_nr", 30).replace(/[^0-9+. -]/g, "").replace(/\s+/g, " ").trim(),
+            betaling_merk: felt("betaling_merk", 100)
           };
           const feil = [];
           if (!d.navn) feil.push("Skriv inn navnet p\xE5 leietakeren.");
@@ -6588,45 +6656,25 @@ ${lenke(`/admin/bandrom/${l.id}`)}`);
           }
           return { d, feil };
         }
-        const KOLONNER = ["band", "navn", "telefon", "epost", "adresse", "beboer", "ukedag", "fra_kl", "til_kl", "start", "slutt", "forste_forfall", "leie", "periode", "nokler", "notat"];
+        const KOLONNER = ["band", "navn", "telefon", "epost", "adresse", "beboer", "ukedag", "fra_kl", "til_kl", "start", "slutt", "forste_forfall", "leie", "periode", "nokler", "notat", "betaling_maate", "betaling_nr", "betaling_merk"];
         function sendBekreftelse(l, i = innst()) {
           if (!l.epost) return;
-          post2.send(l.epost, "Du er registrert som leietaker av bandrommet", [
-            `Hei ${l.navn},`,
-            "",
-            `Du${l.band ? ` og ${l.band}` : ""} er registrert som leietaker av bandrommet fra og med ${L2.visDato(l.start)}${l.slutt ? ` til og med ${L2.visDato(l.slutt)}` : ""}.`,
-            `Fast tid: ${tidTekst(l)}.`,
-            `Leie: ${leieTekst(l)}.${Number(l.leie) > 0 ? ` F\xF8rste betalingsfrist: ${L2.visDato(forsteForfall(l))}, deretter samme dato ${(PERIODER[l.periode] || PERIODER.maaned).mnd === 1 ? "hver m\xE5ned" : "hver periode"}.` : ""}`,
-            `Oppsigelsestid: ${i.bandromOppsigelse || "1 m\xE5ned"}.`,
-            "",
-            `Betaling: ${betalingTekst(i)}`,
-            l.nokler ? `N\xF8kler: ${l.nokler}` : "",
-            "",
-            "Regler for bandrommet:",
-            i.bandromRegler,
-            "",
-            i.bandromForhandsvarsel === "1" && Number(l.leie) > 0 ? `Du f\xE5r en p\xE5minnelse p\xE5 e-post ${Number(i.bandromForhandsvarselDager) || 2} dager f\xF8r hver betaling forfaller.` : "",
-            "",
-            "Leieavtalen f\xE5r du p\xE5 e-post for signering. Her ser du leieforholdet:",
-            lenke(`/bandrom/b/${l.token}`)
-          ].filter((x) => x !== "").join("\n"), [], { svarTil: ansvarlige()[0] || "" });
+          sendMal(l.epost, "bandrom.registrert", verdier(l, {
+            leieperiode: `fra og med ${L2.visDato(l.start)}${l.slutt ? ` til og med ${L2.visDato(l.slutt)}` : ""}`,
+            leie: leieTekst(l),
+            betalingsfrist: Number(l.leie) > 0 ? `F\xF8rste betalingsfrist: ${L2.visDato(forsteForfall(l))}, deretter samme dato ${(PERIODER[l.periode] || PERIODER.maaned).mnd === 1 ? "hver m\xE5ned" : "hver periode"}.` : "",
+            oppsigelse: i.bandromOppsigelse || "1 m\xE5ned",
+            betaling: betalingTekst(l, i),
+            nokler: l.nokler || "",
+            regler: i.bandromRegler || "",
+            paminnelse: i.bandromForhandsvarsel === "1" && Number(l.leie) > 0 ? `Du f\xE5r en p\xE5minnelse p\xE5 e-post ${Number(i.bandromForhandsvarselDager) || 2} dager f\xF8r hver betaling forfaller.` : ""
+          }), [], { svarTil: ansvarlige()[0] || "" });
         }
         function sendKontrakt(l, aktor, naaTid = L2.naa()) {
           if (!["aktiv", "avsluttet"].includes(l.status)) return { feil: ["Leieavtalen kan sendes n\xE5r leietakeren har f\xE5tt plass."] };
           if (!l.epost) return { feil: ["Leietakeren har ingen e-postadresse. Legg den inn f\xF8rst."] };
           const pdf = leieavtale(l);
-          post2.send(l.epost, "Leieavtale for bandrommet til signering", [
-            `Hei ${l.navn},`,
-            "",
-            "Vedlagt er leieavtalen for bandrommet.",
-            `Fast tid: ${tidTekst(l)}, fra og med ${L2.visDato(l.start)}.`,
-            "",
-            "Les gjennom avtalen og signer den. Lever den signerte avtalen til tunstueansvarlig,",
-            "eller svar p\xE5 denne e-posten med et bilde eller en skannet kopi av den.",
-            "",
-            "Avtalen kan ogs\xE5 lastes ned her:",
-            lenke(`/bandrom/b/${l.token}/leieavtale`)
-          ].join("\n"), [{ navn: pdf.navn, type: pdf.type, data: tilBase64(pdf.data) }], { svarTil: ansvarlige()[0] || "" });
+          sendMal(l.epost, "bandrom.kontrakt", verdier(l, { avtalelenke: lenke(`/bandrom/b/${l.token}/leieavtale`) }), [{ navn: pdf.navn, type: pdf.type, data: tilBase64(pdf.data) }], { svarTil: ansvarlige()[0] || "" });
           db2.prepare("UPDATE bandrom SET kontrakt_sendt = ? WHERE id = ?").run(naaTid, l.id);
           logg(aktor, `Sendte leieavtalen for bandrommet til signering (${visNavn(l)})`, `/admin/bandrom/${l.id}`, naaTid);
           return { ok: true };
@@ -6669,17 +6717,7 @@ ${lenke(`/admin/bandrom/${l.id}`)}`);
           );
           const l = hent(Number(r.lastInsertRowid));
           const nr = liste("status = 'venteliste' AND opprettet <= ?", l.opprettet).length;
-          post2.send(l.epost, "Du st\xE5r p\xE5 ventelisten til bandrommet", [
-            `Hei ${l.navn},`,
-            "",
-            `Takk for henvendelsen. Du${l.band ? ` og ${l.band}` : ""} st\xE5r n\xE5 p\xE5 ventelisten til bandrommet, som nummer ${nr}.`,
-            "Du f\xE5r e-post n\xE5r en plass blir ledig.",
-            l.onske ? `
-\xD8nsket tid og bruk: ${l.onske}` : "",
-            "",
-            "Her ser du plassen din p\xE5 ventelisten, og kan g\xE5 av den:",
-            lenke(`/bandrom/b/${l.token}`)
-          ].join("\n"), [], { svarTil: ansvarlige()[0] || "" });
+          sendMal(l.epost, "bandrom.ventelisteRegistrert", verdier(l, { nummer: nr }), [], { svarTil: ansvarlige()[0] || "" });
           logg(aktor, `Satte ${visNavn(l)} p\xE5 ventelisten til bandrommet (registrert av ansvarlig)`, `/admin/bandrom/${l.id}`, naaTid);
           return { ok: true, leie: l };
         }
@@ -6710,25 +6748,14 @@ ${lenke(`/admin/bandrom/${l.id}`)}`);
         function tilVenteliste(l, aktor, naaTid = L2.naa()) {
           if (l.status !== "venter") return { feil: ["Bare foresp\xF8rsler kan settes p\xE5 ventelisten."] };
           db2.prepare("UPDATE bandrom SET status = 'venteliste', behandlet_av = ?, behandlet_tid = ? WHERE id = ?").run(navnPaa(aktor), naaTid, l.id);
-          post2.send(l.epost, "Du st\xE5r p\xE5 ventelisten til bandrommet", `Hei ${l.navn},
-
-Alle plassene i bandrommet er tatt n\xE5, s\xE5 du st\xE5r p\xE5 ventelisten. Du f\xE5r e-post n\xE5r en plass blir ledig.
-
-${lenke(`/bandrom/b/${l.token}`)}`);
+          sendMal(l.epost, "bandrom.tilVenteliste", verdier(l));
           logg(aktor, `Satte ${visNavn(l)} p\xE5 ventelisten til bandrommet`, `/admin/bandrom/${l.id}`, naaTid);
           return { ok: true };
         }
         function tilbyPlass(l, aktor, naaTid = L2.naa()) {
           if (l.status !== "venteliste") return { feil: ["Bare de som st\xE5r p\xE5 ventelisten, kan f\xE5 tilbud om plass."] };
           db2.prepare("UPDATE bandrom SET tilbudt = ? WHERE id = ?").run(naaTid, l.id);
-          post2.send(l.epost, "En plass i bandrommet er ledig", [
-            `Hei ${l.navn},`,
-            "",
-            "En plass i bandrommet er blitt ledig, og du st\xE5r f\xF8rst p\xE5 ventelisten.",
-            "Svar tunstueansvarlig innen en uke om du fortsatt \xF8nsker plassen, og hvilke tider som passer.",
-            "",
-            lenke(`/bandrom/b/${l.token}`)
-          ].join("\n"), [], { svarTil: ansvarlige()[0] || "" });
+          sendMal(l.epost, "bandrom.ledig", verdier(l), [], { svarTil: ansvarlige()[0] || "" });
           logg(aktor, `Tilb\xF8d plass i bandrommet til ${visNavn(l)} (fra ventelisten)`, `/admin/bandrom/${l.id}`, naaTid);
           return { ok: true };
         }
@@ -6736,11 +6763,7 @@ ${lenke(`/bandrom/b/${l.token}`)}`);
           if (!["venter", "venteliste"].includes(l.status)) return { feil: ["Bare foresp\xF8rsler kan avvises."] };
           const g = String(grunn || "").trim().slice(0, 500);
           db2.prepare("UPDATE bandrom SET status = 'avvist', avvist_grunn = ?, behandlet_av = ?, behandlet_tid = ? WHERE id = ?").run(g, navnPaa(aktor), naaTid, l.id);
-          post2.send(l.epost, "Foresp\xF8rselen om bandrommet", `Hei ${l.navn},
-
-Foresp\xF8rselen din om \xE5 leie bandrommet er dessverre ikke godkjent.${g ? `
-
-Begrunnelse: ${g}` : ""}`);
+          sendMal(l.epost, "bandrom.ikkeGodkjent", verdier(l, { grunn: g }));
           logg(aktor, `Avviste foresp\xF8rselen om bandrommet fra ${visNavn(l)}${g ? `: ${g}` : ""}`, `/admin/bandrom/${l.id}`, naaTid);
           return { ok: true };
         }
@@ -6752,12 +6775,7 @@ Begrunnelse: ${g}` : ""}`);
           db2.prepare("UPDATE bandrom SET slutt = ?, status = ? WHERE id = ?").run(slutt, ferdig ? "avsluttet" : "aktiv", l.id);
           const grunn = String(skjema.grunn || "").trim().slice(0, 500);
           if (skjema.varsle === "1" && l.epost) {
-            post2.send(l.epost, "Leieforholdet i bandrommet", [
-              `Hei ${l.navn},`,
-              "",
-              `Leieforholdet ditt i bandrommet ${ferdig ? "er avsluttet" : `avsluttes ${L2.visDato(slutt)}`}.${grunn ? ` ${grunn}` : ""}`,
-              "Husk \xE5 levere n\xF8klene tilbake, og at rommet skal v\xE6re ryddet."
-            ].join("\n"));
+            sendMal(l.epost, "bandrom.avsluttes", verdier(l, { slutt: ferdig ? "er avsluttet" : `avsluttes ${L2.visDato(slutt)}`, grunn }));
           }
           logg(aktor, `${ferdig ? "Avsluttet" : `Sa opp (slutt ${L2.visDato(slutt)})`} leieforholdet i bandrommet for ${visNavn(l)}${grunn ? `: ${grunn}` : ""}`, `/admin/bandrom/${l.id}`, naaTid);
           return { ok: true, ferdig };
@@ -6818,17 +6836,12 @@ Begrunnelse: ${g}` : ""}`);
           const l = hent(t.leie_id);
           if (!l.epost) return { feil: ["Leietakeren har ingen e-postadresse. Ta kontakt p\xE5 telefon."] };
           const nr = t.purringer + 1;
-          post2.send(l.epost, `P\xE5minnelse: leie for bandrommet (forfall ${L2.visDato(t.forfall)})`, [
-            `Hei ${l.navn},`,
-            "",
-            `Vi kan ikke se at leien for bandrommet p\xE5 ${kr(t.belop)} med forfall ${L2.visDato(t.forfall)} er betalt.`,
-            nr > 1 ? `Dette er p\xE5minnelse nummer ${nr}.` : "",
-            "",
-            `Betaling: ${betalingTekst()}`,
-            "",
-            "Har du allerede betalt, ser du bort fra denne e-posten. Ta gjerne kontakt hvis noe er uklart.",
-            "Gjentatte forsinkelser kan f\xF8re til at leieforholdet sies opp."
-          ].join("\n").replace(/\n{3,}/g, "\n\n"), [], { svarTil: ansvarlige()[0] || "" });
+          sendMal(l.epost, "bandrom.purring", verdier(l, {
+            belop: kr(t.belop),
+            forfall: L2.visDato(t.forfall),
+            purringnr: nr > 1 ? `Dette er p\xE5minnelse nummer ${nr}.` : "",
+            betaling: betalingTekst(l)
+          }), [], { svarTil: ansvarlige()[0] || "" });
           db2.prepare("UPDATE bandrom_betaling SET purringer = purringer + 1, sist_purret = ? WHERE id = ?").run(naaTid, t.id);
           logg(aktor, `Sendte purring nr. ${nr} for bandrommet til ${visNavn(l)} (${kr(t.belop)}, forfall ${L2.visDato(t.forfall)})`, `/admin/bandrom/${l.id}`, naaTid);
           return { ok: true, nr };
@@ -6870,7 +6883,7 @@ Begrunnelse: ${g}` : ""}`);
             ["N\xF8kler", l.nokler || "\u2013"]
           ], { tom: "" });
           r.overskrift("Betaling");
-          r.avsnitt(betalingTekst(i));
+          r.avsnitt(betalingTekst(l, i));
           r.overskrift("Regler");
           for (const a of String(i.bandromRegler || "").split(/\n\s*\n/)) r.avsnitt(a.trim());
           r.overskrift("Vilk\xE5r");
@@ -6900,6 +6913,9 @@ Begrunnelse: ${g}` : ""}`);
           lagreInnstilling(db2, "bandromLeie", kroner(body.bandromLeie));
           lagreInnstilling(db2, "bandromPeriode", PERIODER[body.bandromPeriode] ? body.bandromPeriode : "maaned");
           lagreInnstilling(db2, "bandromOppsigelse", tekst(body.bandromOppsigelse, 100, S2.bandromOppsigelse));
+          lagreInnstilling(db2, "bandromBetalingMaate", BETALINGSMAATER[body.bandromBetalingMaate] ? body.bandromBetalingMaate : "vipps");
+          lagreInnstilling(db2, "bandromKonto", String(body.bandromKonto || "").replace(/[^0-9. ]/g, "").replace(/\s+/g, " ").trim().slice(0, 20));
+          lagreInnstilling(db2, "bandromMerk", String(body.bandromMerk || "").trim().slice(0, 100) || S2.bandromMerk);
           lagreInnstilling(db2, "bandromVipps", String(body.bandromVipps || "").replace(/[^0-9+ -]/g, "").replace(/\s+/g, " ").trim().slice(0, 20));
           lagreInnstilling(db2, "bandromInfo", tekst(body.bandromInfo, 2e3, S2.bandromInfo));
           lagreInnstilling(db2, "bandromBetaling", tekst(body.bandromBetaling, 1e3, S2.bandromBetaling));
@@ -6937,7 +6953,7 @@ Begrunnelse: ${g}` : ""}`);
           const i = innst();
           const plan = {};
           for (const [d, ls] of Object.entries(ukeplan())) plan[d] = ls.map((l) => ({ fra_kl: l.fra_kl, til_kl: l.til_kl }));
-          return { ukeplan: plan, plasser: plasser(i), ledige: ledige(i), venteliste: liste("status = 'venteliste'").length, betaling: betalingTekst(i) };
+          return { ukeplan: plan, plasser: plasser(i), ledige: ledige(i), venteliste: liste("status = 'venteliste'").length, betaling: betalingTekst(null, i) };
         }
         function kjorJobber(naaTid = L2.naa()) {
           const i = innst();
@@ -6967,15 +6983,7 @@ Begrunnelse: ${g}` : ""}`);
             for (const l of liste("status = 'aktiv' AND leie > 0 AND epost != '' AND start IS NOT NULL")) {
               const f = nesteForfall(l, dag);
               if (!f || f > plussDager(dag, forDager) || l.varslet_forfall === f) continue;
-              post2.send(l.epost, `Leie for bandrommet forfaller ${L2.visDato(f)}`, [
-                `Hei ${l.navn},`,
-                "",
-                `Leien for bandrommet${l.band ? ` (${l.band})` : ""} p\xE5 ${kr(l.leie)} forfaller ${L2.visDato(f)}.`,
-                "",
-                `Betaling: ${betalingTekst(i)}`,
-                "",
-                "Har du allerede betalt, kan du se bort fra denne e-posten."
-              ].join("\n"), [], { svarTil: ansvarlige()[0] || "" });
+              sendMal(l.epost, "bandrom.forhandsvarsel", verdier(l, { belop: kr(l.leie), forfall: L2.visDato(f), betaling: betalingTekst(l, i) }), [], { svarTil: ansvarlige()[0] || "" });
               db2.prepare("UPDATE bandrom SET varslet_forfall = ? WHERE id = ?").run(f, l.id);
               res.forhandsvarsel += 1;
             }
@@ -7003,6 +7011,7 @@ Begrunnelse: ${g}` : ""}`);
           plasser,
           ukeplan,
           overlapp,
+          betaling,
           betalingTekst,
           leieTekst,
           lagForesporsel,
@@ -7031,7 +7040,795 @@ Begrunnelse: ${g}` : ""}`);
           kjorJobber
         };
       }
-      module.exports = { lagBandrom, STATUS, UKEDAGER, UKEDAG_FLERTALL, PERIODER, tidTekst, plussMaaneder, kr, forsteForfall };
+      module.exports = { lagBandrom, STATUS, UKEDAGER, UKEDAG_FLERTALL, PERIODER, BETALINGSMAATER, tidTekst, plussMaaneder, kr, forsteForfall };
+    }
+  });
+
+  // src/eposttekster.js
+  var require_eposttekster = __commonJS({
+    "src/eposttekster.js"(exports, module) {
+      "use strict";
+      var L2 = require_logic();
+      var GRUPPER = {
+        tilhenger: { navn: "Tilhengere", ansvar: "teknisk" },
+        utstyr: { navn: "Utstyr", ansvar: "teknisk" },
+        tunstua: { navn: "Tunstua", ansvar: "tunstue" },
+        bandrom: { navn: "Bandrommet", ansvar: "tunstue" }
+      };
+      var STIKKORD = {
+        navn: ["navnet til mottakeren", "Kari Nordmann"],
+        lenke: ["den personlige lenken til bookingen eller leieforholdet", "https://husebygrenda.no/booking/eksempel"],
+        ting: ["navnet p\xE5 tilhengeren eller utstyret", "Stor tilhenger"],
+        tid: ["n\xE5r l\xE5net starter", "12.03.2027 kl. 10:00"],
+        til: ["n\xE5r l\xE5net slutter", "12.03.2027 kl. 18:00"],
+        periode: ["perioden", "12.03.2027 kl. 10:00 \u2013 18:00"],
+        hentested: ["hvor det hentes", "Garasjen ved Nordre Husebytun 1"],
+        hentemelding: ["hentemeldingen (tom hvis ingen)", "N\xF8kkelen henger i n\xF8kkelboksen ved d\xF8ren."],
+        kode: ["koden til n\xF8kkelen eller hengel\xE5sen (tom hvis ingen)", "1234"],
+        kodeinfo: ["n\xE5r koden kommer (tom hvis ingen kode)", "Koden til n\xF8kkelen f\xE5r du i p\xE5minnelsen dagen f\xF8r, og den st\xE5r p\xE5 bookingsiden fra 24 timer f\xF8r henting."],
+        side: ["lenke til siden der det kan bookes", "https://husebygrenda.no/tilhenger/1"],
+        grunn: ["begrunnelsen (tom hvis ingen)", "Tilhengeren skal p\xE5 service."],
+        sperret: ["perioden det er sperret", "12.03.2027 \u2013 14.03.2027"],
+        kommentar: ["hvorfor det er ute av drift (tom hvis ingen)", "Punktert dekk"],
+        frist: ["fristen", "13.03.2027 kl. 18:00"],
+        dager: ["datoene for leien", "12.\u201313.03.2027"],
+        arrangement: ["hva tunstua skal brukes til", "Bursdag"],
+        gjester: ["omtrent antall personer", "20"],
+        leie: ["leien", "1 000 kr"],
+        depositum: ["depositumet", "1 000 kr"],
+        betaling: ["hvordan det betales", "Vipps til 900 00 000. Merk betalingen med \xABTunstua 12.03\xBB."],
+        nokkel: ["n\xF8kkel og adgang", "N\xF8kkelen hentes hos tunstueansvarlig dagen f\xF8r."],
+        beskjed: ["beskjed fra tunstueansvarlig, med overskrift (tom hvis ingen)", "BESKJED\nHusk \xE5 lufte etterp\xE5."],
+        regler: ["reglene", "Rydd og vask etter deg. Ro etter kl. 23."],
+        avbestilling: ["n\xE5r avbestilling er gratis", "Avbestilling er gratis frem til 05.03.2027 kl. 00:00 (7 d\xF8gn f\xF8r leien starter)."],
+        tilbakebetaling: ["at det som er betalt, betales tilbake (tom hvis ingenting er betalt)", "Det du har betalt, blir betalt tilbake."],
+        trekk: ["bel\xF8pet som trekkes", "500 kr"],
+        tilbake: ["bel\xF8pet som betales tilbake", "500 kr"],
+        kontakt: ["hvordan man kontakter tunstueansvarlig", "Ta kontakt med tunstueansvarlig p\xE5 900 00 000."],
+        du: ["\xABDu\xBB eller \xABDu og\xBB bandnavnet", "Du og St\xF8yende Naboer"],
+        band: ["navnet p\xE5 bandet (eller leietakeren)", "St\xF8yende Naboer"],
+        onske: ["\xF8nsket tid og bruk (tom hvis ikke oppgitt)", "Tirsdager 18\u201322, \xF8ving"],
+        nummer: ["plassen p\xE5 ventelisten", "2"],
+        start: ["startdatoen", "05.01.2027"],
+        leieperiode: ["fra og med (og til og med) datoene", "fra og med 05.01.2027"],
+        fasttid: ["den faste tiden hver uke", "tirsdager kl. 18:00\u201322:00"],
+        betalingsfrist: ["f\xF8rste betalingsfrist og senere forfall (tom hvis gratis)", "F\xF8rste betalingsfrist: 05.01.2027, deretter samme dato hver m\xE5ned."],
+        oppsigelse: ["oppsigelsestiden", "1 m\xE5ned"],
+        nokler: ["n\xF8klene som er utlevert (tom hvis ikke fylt ut)", "2 n\xF8kler, nr. 14 og 15"],
+        paminnelse: ["at det kommer p\xE5minnelse f\xF8r forfall (tom hvis av)", "Du f\xE5r en p\xE5minnelse p\xE5 e-post 2 dager f\xF8r hver betaling forfaller."],
+        avtalelenke: ["lenke for \xE5 laste ned leieavtalen", "https://husebygrenda.no/bandrom/b/eksempel/leieavtale"],
+        belop: ["bel\xF8pet", "300 kr"],
+        forfall: ["forfallsdatoen", "05.02.2027"],
+        purringnr: ["hvilken p\xE5minnelse dette er (tom p\xE5 den f\xF8rste)", "Dette er p\xE5minnelse nummer 2."],
+        slutt: ["\xABer avsluttet\xBB eller \xABavsluttes\xBB med dato", "avsluttes 30.06.2027"]
+      };
+      function tingMaler(k) {
+        const u = k === "utstyr";
+        const den = u ? "utstyret" : "tilhengeren";
+        const Den = u ? "Utstyret" : "Tilhengeren";
+        const rapportFor = u ? "" : "F\xF8r du kj\xF8rer, fyller du ut tilstandsrapporten \xABf\xF8r l\xE5n\xBB. N\xE5r du leverer, fyller du ut rapporten \xABetter l\xE5n\xBB.\n";
+        const bookingTekst = (innledning) => `Hei {navn},
+
+${innledning}
+Periode: {periode}
+Hentested: {hentested}
+
+{hentemelding}
+{kodeinfo}
+
+${u ? "N\xE5r du leverer, svarer du p\xE5 om utstyret er i orden. Det gj\xF8res her (du kan ogs\xE5 avbestille fra denne siden):" : `${rapportFor}Begge gj\xF8res her (du kan ogs\xE5 avbestille fra denne siden):`}
+{lenke}
+
+Ta vare p\xE5 denne e-posten. Lenken er din personlige tilgang til bookingen.`;
+        return {
+          [`${k}.mottatt`]: {
+            navn: "Booking mottatt (venter p\xE5 godkjenning)",
+            naar: "N\xE5r noen booker og bookingen m\xE5 godkjennes.",
+            emne: "Booking mottatt: {ting}, {tid}",
+            tekst: `Hei {navn},
+
+Vi har mottatt bookingen din av {ting} ({periode}).
+${u ? "L\xE5net m\xE5 godkjennes." : "Styret godkjenner bookingene."} Du f\xE5r en ny e-post n\xE5r bookingen er godkjent.
+
+Her kan du se eller avbestille bookingen:
+{lenke}`
+          },
+          [`${k}.bekreftet`]: {
+            navn: "Booking bekreftet",
+            naar: "N\xE5r noen booker og bookingen ikke trenger godkjenning.",
+            emne: "Booking bekreftet: {ting}, {tid}",
+            tekst: bookingTekst("Du har booket {ting}.")
+          },
+          [`${k}.godkjent`]: {
+            navn: "Booking godkjent",
+            naar: "N\xE5r en booking som ventet, blir godkjent.",
+            emne: "Booking godkjent: {ting}, {tid}",
+            tekst: bookingTekst("Bookingen din av {ting} er godkjent.")
+          },
+          [`${k}.ikkeGodkjent`]: {
+            navn: "Booking ikke godkjent",
+            naar: "N\xE5r en booking blir avvist.",
+            emne: "Booking ikke godkjent: {ting}",
+            tekst: `Hei {navn},
+
+Bookingen din av {ting} ({periode}) ble dessverre ikke godkjent.
+Begrunnelse: {grunn}
+
+Ta kontakt med styret om du har sp\xF8rsm\xE5l.`
+          },
+          [`${k}.kansellert`]: {
+            navn: "Booking kansellert av borettslaget",
+            naar: "N\xE5r styret eller de ansvarlige kansellerer en booking.",
+            emne: "Booking kansellert: {ting}",
+            tekst: `Hei {navn},
+
+Bookingen din av {ting} ({periode}) er kansellert av borettslaget.
+
+Du kan booke en annen tid her:
+{side}`
+          },
+          [`${k}.sperret`]: {
+            navn: "Booking kansellert p\xE5 grunn av sperring",
+            naar: `N\xE5r ${den} sperres for utl\xE5n i en periode der noen har booket.`,
+            emne: "Booking kansellert: {ting}",
+            tekst: `Hei {navn},
+
+Bookingen din av {ting} ({periode}) er kansellert av borettslaget, fordi ${den} er sperret for utl\xE5n {sperret}.
+Begrunnelse: {grunn}
+
+Beklager ulempen. Du kan booke en annen tid her:
+{side}`
+          },
+          [`${k}.avbestilt`]: {
+            navn: "Booking avbestilt av l\xE5neren",
+            naar: "N\xE5r l\xE5neren avbestiller selv.",
+            emne: "Booking avbestilt: {ting}",
+            tekst: `Hei {navn},
+
+Bookingen av {ting} ({periode}) er avbestilt.`
+          },
+          [`${k}.endret`]: {
+            navn: "L\xE5net er kortet ned",
+            naar: "N\xE5r l\xE5neren korter ned l\xE5net.",
+            emne: "L\xE5net er endret: {ting}",
+            tekst: `Hei {navn},
+
+L\xE5net ditt av {ting} er kortet ned. Ny periode: {periode}.
+Bookingen din${u ? "" : " (husk rapporten \xABetter l\xE5n\xBB n\xE5r l\xE5net har startet)"}:
+{lenke}`
+          },
+          [`${k}.henting`]: {
+            navn: "P\xE5minnelse f\xF8r henting",
+            naar: "24 timer f\xF8r l\xE5net starter. Har koden.",
+            emne: "P\xE5minnelse: du henter {ting} {tid}",
+            tekst: `Hei {navn},
+
+Du henter {ting} {tid} p\xE5 {hentested}.
+
+{hentemelding}
+${u ? "Kode" : "Kode til n\xF8kkelen"}: {kode}
+
+${u ? "Bookingen din:" : "Husk \xE5 fylle ut tilstandsrapporten \xABf\xF8r l\xE5n\xBB n\xE5r du henter:"}
+{lenke}`
+          },
+          [`${k}.levering`]: {
+            navn: "P\xE5minnelse f\xF8r levering",
+            naar: "24 timer f\xF8r l\xE5net slutter.",
+            emne: "P\xE5minnelse: lever {ting} innen {til}",
+            tekst: `Hei {navn},
+
+{ting} skal leveres innen {til}.
+${u ? "Husk \xE5 svare p\xE5 om utstyret er i orden n\xE5r du leverer:" : "Husk \xE5 fylle ut tilstandsrapporten \xABetter l\xE5n\xBB n\xE5r du leverer:"}
+{lenke}`
+          },
+          [`${k}.rapportMangler`]: {
+            navn: "Rapporten mangler",
+            naar: "Litt etter at l\xE5net er slutt, hvis rapporten \xABetter l\xE5n\xBB ikke er sendt.",
+            emne: "Rapport mangler: {ting}",
+            tekst: `Hei {navn},
+
+L\xE5net av {ting} ble avsluttet {til}, men tilstandsrapporten \xABetter l\xE5n\xBB er ikke sendt.
+${Den} regnes som levert, men rapporten m\xE5 sendes innen {frist}. Etter fristen kan den ikke lenger sendes.
+
+Lever rapporten her, s\xE5 neste l\xE5ner vet hvilken stand ${den} er i:
+{lenke}`
+          },
+          [`${k}.rapportFrist`]: {
+            navn: "Fristen for rapporten er ute",
+            naar: "N\xE5r fristen for rapporten \xABetter l\xE5n\xBB har g\xE5tt ut.",
+            emne: "Fristen for rapport er ute: {ting}",
+            tekst: `Hei {navn},
+
+Fristen for rapporten \xABetter l\xE5n\xBB gikk ut {frist}.
+L\xE5net av {ting} er avsluttet og registrert som levert uten rapport.`
+          },
+          [`${k}.uteAvDrift`]: {
+            navn: "Ute av drift",
+            naar: `N\xE5r ${den} settes ut av drift, til alle som har booket fremover.`,
+            emne: "Viktig: {ting} er ute av drift",
+            tekst: `Hei {navn},
+
+{ting}, som du har booket {periode}, er satt ut av drift.
+Grunn: {kommentar}
+${Den} kan ikke brukes f\xF8r feilen er utbedret. Du f\xE5r ny beskjed n\xE5r ${u ? "det" : "den"} er i drift igjen.
+
+Se eller avbestill bookingen: {lenke}`
+          },
+          [`${k}.iDrift`]: {
+            navn: "I drift igjen",
+            naar: `N\xE5r ${den} er i drift igjen.`,
+            emne: "{ting} er i drift igjen",
+            tekst: `Hei {navn},
+
+{ting} er i drift igjen, og bookingen din ({periode}) gjelder som f\xF8r.
+{lenke}`
+          }
+        };
+      }
+      var MALER = {
+        ...tingMaler("tilhenger"),
+        ...tingMaler("utstyr"),
+        "tunstua.mottatt": {
+          navn: "Foresp\xF8rsel mottatt",
+          naar: "N\xE5r noen sender en foresp\xF8rsel om \xE5 leie tunstua.",
+          emne: "Foresp\xF8rsel mottatt: tunstua {dager}",
+          tekst: `Hei {navn},
+
+Vi har mottatt foresp\xF8rselen din om \xE5 leie tunstua {dager} ({arrangement}, omtrent {gjester} personer).
+Leie: {leie}.
+
+Foresp\xF8rselen er ikke en booking f\xF8r den er godkjent. N\xE5r den er godkjent, f\xE5r du e-post med depositum, betaling,
+n\xF8kkel og adgang, og reglene for tunstua.
+
+Her kan du se eller avbestille foresp\xF8rselen:
+{lenke}`
+        },
+        "tunstua.godkjent": {
+          navn: "Godkjent",
+          naar: "N\xE5r foresp\xF8rselen blir godkjent.",
+          emne: "Godkjent: tunstua {dager}",
+          tekst: `Hei {navn},
+
+Foresp\xF8rselen din om \xE5 leie tunstua {dager} er godkjent.
+
+Leie: {leie}
+Depositum: {depositum}
+
+BETALING
+{betaling}
+
+N\xD8KKEL OG ADGANG
+{nokkel}
+
+{beskjed}
+
+REGLER FOR TUNSTUA
+{regler}
+
+{avbestilling}
+Se bookingen eller avbestill her:
+{lenke}`
+        },
+        "tunstua.ikkeGodkjent": {
+          navn: "Ikke godkjent",
+          naar: "N\xE5r foresp\xF8rselen blir avvist.",
+          emne: "Ikke godkjent: tunstua {dager}",
+          tekst: `Hei {navn},
+
+Foresp\xF8rselen din om \xE5 leie tunstua {dager} ble dessverre ikke godkjent.
+Begrunnelse: {grunn}
+
+Du er velkommen til \xE5 sende en ny foresp\xF8rsel for andre datoer.`
+        },
+        "tunstua.avbestilt": {
+          navn: "Avbestilt av leietakeren",
+          naar: "N\xE5r leietakeren avbestiller selv.",
+          emne: "Avbestilt: tunstua {dager}",
+          tekst: `Hei {navn},
+
+Du har avbestilt leien av tunstua {dager}. Avbestillingen er gratis.
+
+{tilbakebetaling}`
+        },
+        "tunstua.kansellert": {
+          navn: "Kansellert av borettslaget",
+          naar: "N\xE5r tunstueansvarlig eller styret kansellerer leien.",
+          emne: "Kansellert: tunstua {dager}",
+          tekst: `Hei {navn},
+
+Leien av tunstua {dager} er kansellert av borettslaget.
+
+{tilbakebetaling}`
+        },
+        "tunstua.depositumHelt": {
+          navn: "Hele depositumet tilbake",
+          naar: "N\xE5r depositumet betales tilbake uten trekk.",
+          emne: "Depositum for tunstua {dager}",
+          tekst: `Hei {navn},
+
+Takk for leien av tunstua {dager}. Du f\xE5r hele depositumet p\xE5 {depositum} tilbake.`
+        },
+        "tunstua.depositumTrekk": {
+          navn: "Depositum med trekk",
+          naar: "N\xE5r det trekkes noe fra depositumet.",
+          emne: "Depositum for tunstua {dager}",
+          tekst: `Hei {navn},
+
+Takk for leien av tunstua {dager}.
+Av depositumet p\xE5 {depositum} trekkes {trekk}: {grunn}
+Du f\xE5r tilbake {tilbake}.
+
+Ta kontakt om du har sp\xF8rsm\xE5l.`
+        },
+        "tunstua.utlopt": {
+          navn: "Foresp\xF8rselen ble ikke behandlet",
+          naar: "N\xE5r en foresp\xF8rsel ikke er behandlet f\xF8r leien skulle starte.",
+          emne: "Foresp\xF8rselen om tunstua ble ikke behandlet: {dager}",
+          tekst: `Hei {navn},
+
+Foresp\xF8rselen din om \xE5 leie tunstua {dager} ble dessverre ikke behandlet f\xF8r leien skulle starte, og har falt bort.
+Beklager! {kontakt}`
+        },
+        "bandrom.mottatt": {
+          navn: "Foresp\xF8rsel mottatt",
+          naar: "N\xE5r noen sender en foresp\xF8rsel fra nettsiden og det er ledig plass.",
+          emne: "Foresp\xF8rsel om bandrommet er mottatt",
+          tekst: `Hei {navn},
+
+Takk for foresp\xF8rselen om \xE5 leie bandrommet. Tunstueansvarlig ser p\xE5 den og tar kontakt.
+
+\xD8nsket tid og bruk: {onske}
+
+Her ser du foresp\xF8rselen, og kan trekke den:
+{lenke}`
+        },
+        "bandrom.ventelisteSkjema": {
+          navn: "P\xE5 ventelisten (fra nettsiden)",
+          naar: "N\xE5r noen sender en foresp\xF8rsel fra nettsiden og alle plassene er tatt.",
+          emne: "Du st\xE5r p\xE5 ventelisten til bandrommet",
+          tekst: `Hei {navn},
+
+Takk for foresp\xF8rselen. Alle plassene i bandrommet er tatt n\xE5, s\xE5 du st\xE5r p\xE5 ventelisten. Du f\xE5r e-post n\xE5r en plass blir ledig.
+
+\xD8nsket tid og bruk: {onske}
+
+Her ser du foresp\xF8rselen, og kan trekke den:
+{lenke}`
+        },
+        "bandrom.ventelisteRegistrert": {
+          navn: "Satt p\xE5 ventelisten av tunstueansvarlig",
+          naar: "N\xE5r tunstueansvarlig setter noen p\xE5 ventelisten (for eksempel noen som ringer).",
+          emne: "Du st\xE5r p\xE5 ventelisten til bandrommet",
+          tekst: `Hei {navn},
+
+Takk for henvendelsen. {du} st\xE5r n\xE5 p\xE5 ventelisten til bandrommet, som nummer {nummer}.
+Du f\xE5r e-post n\xE5r en plass blir ledig.
+
+\xD8nsket tid og bruk: {onske}
+
+Her ser du plassen din p\xE5 ventelisten, og kan g\xE5 av den:
+{lenke}`
+        },
+        "bandrom.tilVenteliste": {
+          navn: "Foresp\xF8rsel flyttet til ventelisten",
+          naar: "N\xE5r tunstueansvarlig flytter en foresp\xF8rsel til ventelisten.",
+          emne: "Du st\xE5r p\xE5 ventelisten til bandrommet",
+          tekst: `Hei {navn},
+
+Alle plassene i bandrommet er tatt n\xE5, s\xE5 du st\xE5r p\xE5 ventelisten. Du f\xE5r e-post n\xE5r en plass blir ledig.
+
+{lenke}`
+        },
+        "bandrom.registrert": {
+          navn: "Kvittering: registrert som leietaker",
+          naar: "N\xE5r en foresp\xF8rsel godkjennes, eller tunstueansvarlig legger inn et leieforhold.",
+          emne: "Du er registrert som leietaker av bandrommet",
+          tekst: `Hei {navn},
+
+{du} er registrert som leietaker av bandrommet {leieperiode}.
+Fast tid: {fasttid}.
+Leie: {leie}.
+{betalingsfrist}
+Oppsigelsestid: {oppsigelse}.
+
+Betaling: {betaling}
+N\xF8kler: {nokler}
+
+Regler for bandrommet:
+{regler}
+
+{paminnelse}
+
+Leieavtalen f\xE5r du p\xE5 e-post for signering. Her ser du leieforholdet:
+{lenke}`
+        },
+        "bandrom.kontrakt": {
+          navn: "Leieavtale til signering",
+          naar: "N\xE5r tunstueansvarlig trykker \xABSend leieavtalen til signering\xBB. Leieavtalen ligger ved som PDF.",
+          emne: "Leieavtale for bandrommet til signering",
+          tekst: `Hei {navn},
+
+Vedlagt er leieavtalen for bandrommet.
+Fast tid: {fasttid}, fra og med {start}.
+
+Les gjennom avtalen og signer den. Lever den signerte avtalen til tunstueansvarlig,
+eller svar p\xE5 denne e-posten med et bilde eller en skannet kopi av den.
+
+Avtalen kan ogs\xE5 lastes ned her:
+{avtalelenke}`
+        },
+        "bandrom.ledig": {
+          navn: "Tilbud om ledig plass",
+          naar: "N\xE5r tunstueansvarlig tilbyr en ledig plass til den f\xF8rste p\xE5 ventelisten.",
+          emne: "En plass i bandrommet er ledig",
+          tekst: `Hei {navn},
+
+En plass i bandrommet er blitt ledig, og du st\xE5r f\xF8rst p\xE5 ventelisten.
+Svar tunstueansvarlig innen en uke om du fortsatt \xF8nsker plassen, og hvilke tider som passer.
+
+{lenke}`
+        },
+        "bandrom.ikkeGodkjent": {
+          navn: "Ikke godkjent",
+          naar: "N\xE5r en foresp\xF8rsel avvises.",
+          emne: "Foresp\xF8rselen om bandrommet",
+          tekst: `Hei {navn},
+
+Foresp\xF8rselen din om \xE5 leie bandrommet er dessverre ikke godkjent.
+
+Begrunnelse: {grunn}`
+        },
+        "bandrom.avsluttes": {
+          navn: "Leieforholdet avsluttes",
+          naar: "N\xE5r tunstueansvarlig avslutter eller sier opp et leieforhold og krysser av for \xE5 gi beskjed.",
+          emne: "Leieforholdet i bandrommet",
+          tekst: `Hei {navn},
+
+Leieforholdet ditt i bandrommet {slutt}.
+{grunn}
+Husk \xE5 levere n\xF8klene tilbake, og at rommet skal v\xE6re ryddet.`
+        },
+        "bandrom.forhandsvarsel": {
+          navn: "P\xE5minnelse f\xF8r forfall",
+          naar: "Noen dager f\xF8r hver betaling forfaller (fast rutine, kan sl\xE5s av under Innstillinger bandrom).",
+          emne: "Leie for bandrommet forfaller {forfall}",
+          tekst: `Hei {navn},
+
+Leien for bandrommet ({band}) p\xE5 {belop} forfaller {forfall}.
+
+Betaling: {betaling}
+
+Har du allerede betalt, kan du se bort fra denne e-posten.`
+        },
+        "bandrom.purring": {
+          navn: "Purring",
+          naar: "N\xE5r tunstueansvarlig trykker \xABSend purring\xBB p\xE5 en betaling som ikke er registrert.",
+          emne: "P\xE5minnelse: leie for bandrommet (forfall {forfall})",
+          tekst: `Hei {navn},
+
+Vi kan ikke se at leien for bandrommet p\xE5 {belop} med forfall {forfall} er betalt.
+{purringnr}
+
+Betaling: {betaling}
+
+Har du allerede betalt, ser du bort fra denne e-posten. Ta gjerne kontakt hvis noe er uklart.
+Gjentatte forsinkelser kan f\xF8re til at leieforholdet sies opp.`
+        }
+      };
+      var FELLES_STIKKORD = {
+        tilhenger: ["navn", "ting", "tid", "til", "periode", "hentested", "lenke", "side"],
+        utstyr: ["navn", "ting", "tid", "til", "periode", "hentested", "lenke", "side"],
+        tunstua: ["navn", "dager", "arrangement", "gjester", "lenke"],
+        bandrom: ["navn", "band", "du", "lenke"]
+      };
+      for (const [id, m] of Object.entries(MALER)) {
+        m.id = id;
+        m.gruppe = id.split(".")[0];
+        const iTeksten = [...`${m.emne}
+${m.tekst}`.matchAll(/\{(\w+)\}/g)].map((x) => x[1]);
+        m.stikkord = [.../* @__PURE__ */ new Set([...iTeksten, ...FELLES_STIKKORD[m.gruppe]])].filter((k) => STIKKORD[k]);
+      }
+      function fyllInn(mal, verdier) {
+        const linjer = [];
+        for (const linje of String(mal).split("\n")) {
+          let tom = false;
+          const ut = linje.replace(/\{(\w+)\}/g, (hele, k) => {
+            if (!Object.prototype.hasOwnProperty.call(verdier, k)) return hele;
+            const v = verdier[k] === null || verdier[k] === void 0 ? "" : String(verdier[k]);
+            if (!v.trim()) tom = true;
+            return v;
+          });
+          if (!tom) linjer.push(ut);
+        }
+        return linjer.join("\n").replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
+      }
+      var eksempel = (m) => Object.fromEntries(m.stikkord.map((k) => [k, STIKKORD[k][1]]));
+      function lagEposttekster(db2) {
+        const lagret = (id) => db2.prepare("SELECT * FROM epostmal WHERE id = ?").get(id);
+        function hent(id) {
+          const m = MALER[id];
+          if (!m) return null;
+          const l = lagret(id);
+          return { ...m, standardEmne: m.emne, standardTekst: m.tekst, emne: l ? l.emne : m.emne, tekst: l ? l.tekst : m.tekst, endret: l ? l.endret : "", endret_av: l ? l.endret_av : "" };
+        }
+        function lag2(id, verdier = {}) {
+          const m = hent(id);
+          if (!m) throw new Error(`Ukjent e-posttekst: ${id}`);
+          return { emne: fyllInn(m.emne, verdier).replace(/\s*\n\s*/g, " "), tekst: fyllInn(m.tekst, verdier) };
+        }
+        const gruppe = (g) => Object.keys(MALER).filter((id) => MALER[id].gruppe === g).map(hent);
+        function lagre2(id, skjema, aktor = "", naaTid = L2.naa()) {
+          const m = MALER[id];
+          if (!m) return { feil: ["Ukjent e-posttekst."] };
+          const emne = String(skjema.emne || "").replace(/\s+/g, " ").trim().slice(0, 200);
+          const tekst = String(skjema.tekst || "").replace(/\r\n?/g, "\n").trim().slice(0, 6e3);
+          const feil = [];
+          if (!emne) feil.push("Emnet kan ikke v\xE6re tomt.");
+          if (!tekst) feil.push("Teksten kan ikke v\xE6re tom.");
+          const ukjente = [...new Set([...`${emne}
+${tekst}`.matchAll(/\{(\w+)\}/g)].map((x) => x[1]))].filter((k) => !m.stikkord.includes(k));
+          if (ukjente.includes("kode")) feil.push("Koden til n\xF8kkelen kan bare st\xE5 i p\xE5minnelsen f\xF8r henting, fordi den bare skal vises fra 24 timer f\xF8r l\xE5net starter.");
+          const andre = ukjente.filter((k) => k !== "kode");
+          if (andre.length) feil.push(`Disse stikkordene finnes ikke i denne e-posten: ${andre.map((k) => `{${k}}`).join(", ")}. Bruk bare stikkordene som st\xE5r i listen.`);
+          if (feil.length) return { feil };
+          if (emne === m.emne && tekst === m.tekst) return tilbakestill(id);
+          db2.prepare(`INSERT INTO epostmal (id, emne, tekst, endret, endret_av) VALUES (?, ?, ?, ?, ?)
+      ON CONFLICT(id) DO UPDATE SET emne = excluded.emne, tekst = excluded.tekst, endret = excluded.endret, endret_av = excluded.endret_av`).run(id, emne, tekst, naaTid, aktor);
+          return { ok: true };
+        }
+        function tilbakestill(id) {
+          db2.prepare("DELETE FROM epostmal WHERE id = ?").run(id);
+          return { ok: true };
+        }
+        function forhandsvis(id, skjema = null) {
+          const m = hent(id);
+          if (!m) return null;
+          const e = eksempel(m);
+          const emne = skjema ? String(skjema.emne || "") : m.emne;
+          const tekst = skjema ? String(skjema.tekst || "").replace(/\r\n?/g, "\n") : m.tekst;
+          return { emne: fyllInn(emne, e).replace(/\s*\n\s*/g, " "), tekst: fyllInn(tekst, e) };
+        }
+        return { hent, lag: lag2, gruppe, lagre: lagre2, tilbakestill, forhandsvis };
+      }
+      module.exports = { lagEposttekster, MALER, GRUPPER, STIKKORD, fyllInn };
+    }
+  });
+
+  // src/tekst.js
+  var require_tekst = __commonJS({
+    "src/tekst.js"(exports, module) {
+      var esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+      function slug(s) {
+        return String(s || "").toLowerCase().replace(/æ/g, "ae").replace(/ø/g, "o").replace(/å/g, "a").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 80) || "side";
+      }
+      var tryggUrl = (u) => /^(https?:\/\/|mailto:|tel:|\/(?!\/))/i.test(u);
+      function linje(s) {
+        const deler = [];
+        const re = /\[([^\]\n]{1,200})\]\(([^)\s]{1,500})\)|\*\*([^*\n]{1,500})\*\*|(https?:\/\/[^\s<>()]+[^\s<>().,;:!?»"'])|([\w.+-]+@[\w-]+(?:\.[\w-]+)+)/g;
+        let sist = 0;
+        let m;
+        while (m = re.exec(s)) {
+          deler.push(esc(s.slice(sist, m.index)));
+          if (m[1] !== void 0) {
+            const u = m[2].trim();
+            deler.push(tryggUrl(u) ? `<a href="${esc(u)}"${/^https?:/i.test(u) ? ' rel="noopener"' : ""}>${esc(m[1])}</a>` : esc(m[0]));
+          } else if (m[3] !== void 0) deler.push(`<strong>${esc(m[3])}</strong>`);
+          else if (m[4] !== void 0) deler.push(`<a href="${esc(m[4])}" rel="noopener">${esc(m[4])}</a>`);
+          else deler.push(`<a href="mailto:${esc(m[5])}">${esc(m[5])}</a>`);
+          sist = re.lastIndex;
+        }
+        deler.push(esc(s.slice(sist)));
+        return deler.join("");
+      }
+      function tilHtml(tekst) {
+        const linjer = String(tekst || "").replace(/\r\n?/g, "\n").split("\n");
+        const ut = [];
+        let avsnitt = [];
+        let liste = null;
+        const brukt = /* @__PURE__ */ new Set();
+        const lukkAvsnitt = () => {
+          if (avsnitt.length) {
+            ut.push(`<p>${avsnitt.map(linje).join("<br>")}</p>`);
+            avsnitt = [];
+          }
+        };
+        const lukkListe = () => {
+          if (liste) {
+            ut.push(`<${liste.type}>${liste.punkter.map((p) => `<li>${linje(p)}</li>`).join("")}</${liste.type}>`);
+            liste = null;
+          }
+        };
+        for (const r\u00E5 of linjer) {
+          const l = r\u00E5.trim();
+          let m;
+          if (!l) {
+            lukkAvsnitt();
+            lukkListe();
+            continue;
+          }
+          if (m = l.match(/^(#{2,3})\s+(.+)$/)) {
+            lukkAvsnitt();
+            lukkListe();
+            let id = slug(m[2]);
+            let n = 2;
+            while (brukt.has(id)) id = `${slug(m[2])}-${n++}`;
+            brukt.add(id);
+            ut.push(`<h${m[1].length} id="${id}">${linje(m[2])}</h${m[1].length}>`);
+            continue;
+          }
+          if ((m = l.match(/^[-*•]\s+(.+)$/)) || (m = l.match(/^(\d{1,3})[.)]\s+(.+)$/))) {
+            const type = /^\d/.test(l) ? "ol" : "ul";
+            lukkAvsnitt();
+            if (liste && liste.type !== type) lukkListe();
+            if (!liste) liste = { type, punkter: [] };
+            liste.punkter.push(m[2] !== void 0 ? m[2] : m[1]);
+            continue;
+          }
+          lukkListe();
+          avsnitt.push(l);
+        }
+        lukkAvsnitt();
+        lukkListe();
+        return ut.join("\n");
+      }
+      function overskrifter(tekst) {
+        const ut = [];
+        const brukt = /* @__PURE__ */ new Set();
+        for (const l of String(tekst || "").split(/\r?\n/)) {
+          const m = l.trim().match(/^(#{2,3})\s+(.+)$/);
+          if (!m) continue;
+          let id = slug(m[2]);
+          let n = 2;
+          while (brukt.has(id)) id = `${slug(m[2])}-${n++}`;
+          brukt.add(id);
+          if (m[1].length === 2) ut.push({ id, tekst: m[2].replace(/\*\*/g, "") });
+        }
+        return ut;
+      }
+      function renTekst(tekst) {
+        return String(tekst || "").replace(/\[([^\]\n]+)\]\(([^)\s]+)\)/g, "$1").replace(/\*\*([^*\n]+)\*\*/g, "$1").replace(/^#{2,3}\s+/gm, "");
+      }
+      function utdrag(tekst, maks = 160) {
+        const t = renTekst(tekst).replace(/^\s*([-*•]|\d+[.)])\s+/gm, "").replace(/\s+/g, " ").trim();
+        if (t.length <= maks) return t;
+        const kutt = t.slice(0, maks);
+        return `${kutt.slice(0, Math.max(kutt.lastIndexOf(" "), maks - 20)).replace(/[,.;:–-]+$/, "")}\u2026`;
+      }
+      module.exports = { tilHtml, overskrifter, renTekst, utdrag, slug, esc };
+    }
+  });
+
+  // src/epostliste.js
+  var require_epostliste = __commonJS({
+    "src/epostliste.js"(exports, module) {
+      "use strict";
+      var crypto2 = require_crypto();
+      var L2 = require_logic();
+      var T = require_tekst();
+      var { hentInnstillinger, lagreInnstilling } = require_db();
+      var nyToken = () => crypto2.randomBytes(18).toString("base64url");
+      var visNavn = (config2) => config2.borettslag || "borettslaget";
+      function lagEpostliste(db2, post2, config2, { logg }) {
+        const lenke = (sti) => `${config2.baseUrl}${sti}`;
+        const innst = () => hentInnstillinger(db2);
+        const perTime = () => Math.max(10, Number.parseInt(innst().epostlistePerTime, 10) || 200);
+        const navnPaa = (b) => !b ? "" : typeof b === "string" ? b : b.master ? "Masterpassordet" : b.navn;
+        const hent = (id) => db2.prepare("SELECT * FROM abonnent WHERE id = ?").get(id);
+        const fraToken = (t) => db2.prepare("SELECT * FROM abonnent WHERE token = ?").get(String(t || ""));
+        const abonnenter = () => db2.prepare("SELECT * FROM abonnent ORDER BY status = 'bekreftet' DESC, epost").all();
+        const antall = () => db2.prepare("SELECT COUNT(*) AS n FROM abonnent WHERE status = 'bekreftet'").get().n;
+        function sendBekreftelse(a, naaTid = L2.naa()) {
+          post2.send(a.epost, `Bekreft at du vil f\xE5 nyhetene fra ${visNavn(config2)}`, [
+            "Hei,",
+            "",
+            `Noen (forh\xE5pentligvis du) har meldt denne e-postadressen p\xE5 nyhetene fra ${visNavn(config2)}.`,
+            "Trykk p\xE5 lenken for \xE5 bekrefte at du vil f\xE5 nyhetene p\xE5 e-post:",
+            lenke(`/epostliste/bekreft/${a.token}`),
+            "",
+            "Har du ikke meldt deg p\xE5, kan du se bort fra denne e-posten. Da blir adressen slettet etter 7 dager."
+          ].join("\n"));
+          db2.prepare("UPDATE abonnent SET bekreftelse_sendt = ? WHERE id = ?").run(naaTid, a.id);
+        }
+        function meldPaa(skjema, naaTid = L2.naa(), aktor = null) {
+          if (String(skjema.nettsted || "").trim()) return { ok: true, robot: true };
+          const epost = String(skjema.epost || "").trim().toLowerCase().slice(0, 200);
+          const ef = L2.epostFeil(epost);
+          if (ef) return { feil: [ef], epost };
+          const finnes = db2.prepare("SELECT * FROM abonnent WHERE epost = ?").get(epost);
+          if (finnes) {
+            if (finnes.status === "venter" && (!finnes.bekreftelse_sendt || L2.leggTilTimer(finnes.bekreftelse_sendt, 1 / 6) <= naaTid)) sendBekreftelse(finnes, naaTid);
+            return { ok: true, epost };
+          }
+          const r = db2.prepare("INSERT INTO abonnent (epost, token, status, opprettet, kilde) VALUES (?, ?, 'venter', ?, ?)").run(epost, nyToken(), naaTid, aktor ? `Lagt inn av ${navnPaa(aktor)}` : "Nettsiden");
+          sendBekreftelse(hent(Number(r.lastInsertRowid)), naaTid);
+          if (aktor) logg(aktor, `La til ${epost} p\xE5 e-postlisten (bekreftelse sendt)`, "/admin/nettside/epostliste", naaTid);
+          return { ok: true, epost };
+        }
+        function bekreft(token, naaTid = L2.naa()) {
+          const a = fraToken(token);
+          if (!a) return null;
+          if (a.status !== "bekreftet") db2.prepare("UPDATE abonnent SET status = 'bekreftet', bekreftet = ? WHERE id = ?").run(naaTid, a.id);
+          return hent(a.id);
+        }
+        function meldAv(token) {
+          const a = fraToken(token);
+          if (!a) return null;
+          slett(a.id);
+          return a;
+        }
+        function slett(id, aktor = null, naaTid = L2.naa()) {
+          const a = hent(id);
+          if (!a) return null;
+          db2.prepare("DELETE FROM utsending_mottaker WHERE abonnent_id = ? AND sendt IS NULL").run(id);
+          db2.prepare("DELETE FROM abonnent WHERE id = ?").run(id);
+          if (aktor) logg(aktor, `Slettet ${a.epost} fra e-postlisten`, "/admin/nettside/epostliste", naaTid);
+          return a;
+        }
+        function nyhetTekst(n, vedlegg = []) {
+          const tekst = T.renTekst(n.tekst).replace(/\n{3,}/g, "\n\n").trim();
+          return [
+            n.tittel,
+            "",
+            tekst,
+            "",
+            vedlegg.length ? `Vedlegg:
+${vedlegg.map((f) => `- ${f.navn}: ${lenke(`/opplastet/${f.filnavn}`)}`).join("\n")}
+` : "",
+            `Les nyheten p\xE5 nettsiden: ${lenke(`/aktuelt/${n.id}`)}`
+          ].filter((x, i, a) => x !== "" || a[i - 1] !== "").join("\n");
+        }
+        const bunn = (a) => `
+
+--
+Du f\xE5r denne e-posten fordi du har meldt deg p\xE5 nyhetene fra ${visNavn(config2)}.
+Meld deg av: ${lenke(`/epostliste/av/${a.token}`)}`;
+        function sendNyhet(n, vedlegg, aktor, naaTid = L2.naa()) {
+          if (!n.synlig) return { feil: ["Nyheten er en kladd. Publiser den p\xE5 nettsiden f\xF8rst, s\xE5 lenken i e-posten virker."] };
+          const mottakere = db2.prepare("SELECT id FROM abonnent WHERE status = 'bekreftet' ORDER BY id").all();
+          if (!mottakere.length) return { feil: ["Ingen har meldt seg p\xE5 e-postlisten enn\xE5."] };
+          const pagaar = db2.prepare("SELECT 1 FROM utsending WHERE nyhet_id = ? AND ferdig IS NULL").get(n.id);
+          if (pagaar) return { feil: ["Nyheten holder allerede p\xE5 \xE5 bli sendt. Vent til utsendingen er ferdig."] };
+          const r = db2.prepare("INSERT INTO utsending (nyhet_id, emne, tekst, startet, startet_av, antall) VALUES (?, ?, ?, ?, ?, ?)").run(n.id, n.tittel, nyhetTekst(n, vedlegg), naaTid, navnPaa(aktor), mottakere.length);
+          const id = Number(r.lastInsertRowid);
+          const ins = db2.prepare("INSERT INTO utsending_mottaker (utsending_id, abonnent_id) VALUES (?, ?)");
+          for (const m of mottakere) ins.run(id, m.id);
+          logg(aktor, `Sendte nyheten \xAB${n.tittel}\xBB p\xE5 e-post til ${mottakere.length} abonnenter`, `/admin/nettside/nyhet/${n.id}`, naaTid);
+          const sendt = sendPorsjon(naaTid);
+          return { ok: true, antall: mottakere.length, sendt };
+        }
+        function sendPorsjon(naaTid = L2.naa()) {
+          const siste = db2.prepare("SELECT COUNT(*) AS n FROM utsending_mottaker WHERE sendt > ?").get(L2.leggTilTimer(naaTid, -1)).n;
+          const kvote = perTime() - siste;
+          if (kvote <= 0) return 0;
+          const ventende = db2.prepare(`SELECT m.id, m.utsending_id, a.epost, a.token, u.emne, u.tekst FROM utsending_mottaker m
+      JOIN abonnent a ON a.id = m.abonnent_id JOIN utsending u ON u.id = m.utsending_id
+      WHERE m.sendt IS NULL ORDER BY m.utsending_id, m.id LIMIT ?`).all(kvote);
+          for (const v of ventende) {
+            post2.send(v.epost, v.emne, v.tekst + bunn(v));
+            db2.prepare("UPDATE utsending_mottaker SET sendt = ? WHERE id = ?").run(naaTid, v.id);
+          }
+          db2.prepare(`UPDATE utsending SET ferdig = ? WHERE ferdig IS NULL AND NOT EXISTS
+      (SELECT 1 FROM utsending_mottaker m WHERE m.utsending_id = utsending.id AND m.sendt IS NULL)`).run(naaTid);
+          return ventende.length;
+        }
+        function utsendinger(nyhetId = null) {
+          return db2.prepare(`SELECT u.*, (SELECT COUNT(*) FROM utsending_mottaker m WHERE m.utsending_id = u.id AND m.sendt IS NOT NULL) AS sendt
+      FROM utsending u ${nyhetId ? "WHERE u.nyhet_id = ?" : ""} ORDER BY u.id DESC LIMIT 50`).all(...nyhetId ? [nyhetId] : []);
+        }
+        function lagreInnstillinger(body, aktor) {
+          const n = Math.min(5e3, Math.max(10, Number.parseInt(body.epostlistePerTime, 10) || 200));
+          lagreInnstilling(db2, "epostlistePerTime", String(n));
+          logg(aktor, `Endret grensen for e-postlisten til ${n} e-poster i timen`, "/admin/nettside/epostliste");
+        }
+        function kjorJobber(naaTid = L2.naa()) {
+          const sendt = sendPorsjon(naaTid);
+          const gamle = db2.prepare("SELECT id FROM abonnent WHERE status = 'venter' AND opprettet < ?").all(L2.leggTilTimer(naaTid, -24 * 7));
+          for (const a of gamle) slett(a.id);
+          return { sendt, slettet: gamle.length };
+        }
+        return { hent, fraToken, abonnenter, antall, meldPaa, bekreft, meldAv, slett, sendNyhet, sendPorsjon, utsendinger, nyhetTekst, perTime, lagreInnstillinger, kjorJobber };
+      }
+      module.exports = { lagEpostliste };
     }
   });
 
@@ -7045,9 +7842,28 @@ Begrunnelse: ${g}` : ""}`);
       var { transaksjon, hentInnstillinger } = require_db();
       var { lagTunstue } = require_tunstue();
       var { lagBandrom } = require_bandrom();
+      var { lagEposttekster } = require_eposttekster();
+      var { lagEpostliste } = require_epostliste();
       var token = () => crypto2.randomBytes(18).toString("base64url");
       function lag2(db2, post2, config2) {
         const lenke = (sti) => `${config2.baseUrl}${sti}`;
+        const eposttekster = lagEposttekster(db2);
+        const sendMal = (til, id, verdier, vedlegg = [], valg = void 0) => {
+          const { emne, tekst } = eposttekster.lag(id, verdier);
+          return post2.send(til, emne, tekst, vedlegg, valg);
+        };
+        const bookingVerdier = (b, t, ekstra = {}) => ({
+          navn: b.navn,
+          ting: t.navn,
+          tid: L2.visTid(b.fra),
+          til: L2.visTid(b.til),
+          periode: L2.visPeriode(b.fra, b.til),
+          hentested: t.hentested || "se hjemmesiden",
+          hentemelding: t.hentemelding || "",
+          lenke: lenke(`/booking/${b.token}`),
+          side: lenke(L2.ord(t).side),
+          ...ekstra
+        });
         const opplastet = path.join(config2.dataMappe || "data", "opplastet");
         function tilhengere({ medInaktive = false, kategori = "tilhenger" } = {}) {
           const vilkar = [medInaktive ? "" : "aktiv = 1", kategori ? "kategori = ?" : ""].filter(Boolean);
@@ -7129,7 +7945,7 @@ Begrunnelse: ${g}` : ""}`);
         }
         function logg(hvem, handling, lenkeSti = "", naaTid = L2.naa()) {
           const navn = typeof hvem === "string" ? hvem : hvem ? hvem.master ? "Masterpassordet" : hvem.navn : "Ukjent";
-          db2.prepare("INSERT INTO hendelse (tidspunkt, bruker_id, bruker_navn, handling, lenke) VALUES (?, ?, ?, ?, ?)").run(naaTid, hvem && typeof hvem === "object" && !hvem.master ? hvem.id : null, navn || "Ukjent", String(handling).slice(0, 500), lenkeSti);
+          db2.prepare("INSERT INTO hendelse (tidspunkt, bruker_id, bruker_navn, handling, lenke) VALUES (?, ?, ?, ?, ?)").run(naaTid, hvem && typeof hvem === "object" && !hvem.master ? hvem.id ?? null : null, navn || "Ukjent", String(handling).slice(0, 500), lenkeSti);
         }
         function hendelser(grense = 200) {
           return db2.prepare("SELECT * FROM hendelse ORDER BY id DESC LIMIT ?").all(grense);
@@ -7166,15 +7982,7 @@ Begrunnelse: ${g}` : ""}`);
           db2.prepare("INSERT INTO sperring (tilhenger_id, fra, til, grunn, opprettet, opprettet_av) VALUES (?, ?, ?, ?, ?, ?)").run(t.id, fra, til, grunn, naaTid, av);
           for (const b of berorte) {
             db2.prepare("UPDATE booking SET status = 'avbestilt', behandlet_av = ? WHERE id = ?").run(av, b.id);
-            post2.send(b.epost, `Booking kansellert: ${t.navn}`, [
-              `Hei ${b.navn},`,
-              "",
-              `Bookingen din av ${t.navn} (${L2.visPeriode(b.fra, b.til)}) er kansellert av borettslaget, fordi ${L2.ord(t).den} er sperret for utl\xE5n ${L2.visPeriode(fra, til)}.`,
-              grunn ? `Begrunnelse: ${grunn}` : "",
-              "",
-              "Beklager ulempen. Du kan booke en annen tid her:",
-              lenke(L2.ord(t).side)
-            ].join("\n"));
+            sendMal(b.epost, `${t.kategori}.sperret`, bookingVerdier(b, t, { sperret: L2.visPeriode(fra, til), grunn }));
           }
           return { ok: true, avbestilt: berorte.length, fra, til };
         }
@@ -7216,15 +8024,7 @@ Begrunnelse: ${g}` : ""}`);
             return { booking: booking(Number(r.lastInsertRowid)) };
           });
           if (resultat.booking && resultat.booking.status === "venter") {
-            post2.send(resultat.booking.epost, `Booking mottatt: ${t.navn}, ${L2.visTid(resultat.booking.fra)}`, [
-              `Hei ${resultat.booking.navn},`,
-              "",
-              `Vi har mottatt bookingen din av ${t.navn} (${L2.visPeriode(resultat.booking.fra, resultat.booking.til)}).`,
-              utstyr ? "L\xE5net m\xE5 godkjennes. Du f\xE5r en ny e-post n\xE5r bookingen er godkjent." : "Styret godkjenner bookingene. Du f\xE5r en ny e-post n\xE5r bookingen er godkjent.",
-              "",
-              "Her kan du se eller avbestille bookingen:",
-              lenke(`/booking/${resultat.booking.token}`)
-            ].join("\n"));
+            sendMal(resultat.booking.epost, `${t.kategori}.mottatt`, bookingVerdier(resultat.booking, t));
             const til = mottakere(utstyr ? "utstyr" : "godkjenning").map((m) => m.epost);
             if (!til.length && config2.kontaktEpost) til.push(config2.kontaktEpost);
             post2.send(til, `Ny booking venter p\xE5 godkjenning: ${t.navn}`, [
@@ -7246,14 +8046,7 @@ Begrunnelse: ${g}` : ""}`);
           if (b.status !== "venter") return { feil: ["Bookingen venter ikke p\xE5 godkjenning."] };
           db2.prepare("UPDATE booking SET status = 'avbestilt', behandlet_av = ? WHERE id = ?").run(av, b.id);
           const t = tilhenger(b.tilhenger_id);
-          post2.send(b.epost, `Booking ikke godkjent: ${t.navn}`, [
-            `Hei ${b.navn},`,
-            "",
-            `Bookingen din av ${t.navn} (${L2.visPeriode(b.fra, b.til)}) ble dessverre ikke godkjent.`,
-            grunn ? `Begrunnelse: ${grunn}` : "",
-            "",
-            "Ta kontakt med styret om du har sp\xF8rsm\xE5l."
-          ].join("\n"));
+          sendMal(b.epost, `${t.kategori}.ikkeGodkjent`, bookingVerdier(b, t, { grunn }));
           return { ok: true };
         }
         function kortNed(b, skjema, naaTid = L2.naa()) {
@@ -7269,33 +8062,14 @@ Begrunnelse: ${g}` : ""}`);
           if (f) return { feil: [f] };
           db2.prepare("UPDATE booking SET til = ?, paminnelse_slutt = CASE WHEN ? <= ? THEN 1 ELSE paminnelse_slutt END WHERE id = ?").run(nyTil, nyTil, naaTid, b.id);
           const t = tilhenger(b.tilhenger_id);
-          post2.send(b.epost, `L\xE5net er endret: ${t.navn}`, [
-            `Hei ${b.navn},`,
-            "",
-            `L\xE5net ditt av ${t.navn} er kortet ned. Ny periode: ${L2.visPeriode(b.fra, nyTil)}.`,
-            b.status === "aktiv" ? "Husk \xE5 fylle ut rapporten \xABetter l\xE5n\xBB:" : "Bookingen din:",
-            lenke(`/booking/${b.token}`)
-          ].join("\n"));
+          sendMal(b.epost, `${t.kategori}.endret`, bookingVerdier({ ...b, til: nyTil }, t));
           return { ok: true, nyTil };
         }
         function sendBekreftelse(b, t, godkjent = false) {
           const utstyr = t.kategori === "utstyr";
-          post2.send(b.epost, `Booking ${godkjent ? "godkjent" : "bekreftet"}: ${t.navn}, ${L2.visTid(b.fra)}`, [
-            `Hei ${b.navn},`,
-            "",
-            godkjent ? `Bookingen din av ${t.navn} er godkjent.` : `Du har booket ${t.navn}.`,
-            `Periode: ${L2.visPeriode(b.fra, b.til)}`,
-            `Hentested: ${t.hentested || "se hjemmesiden"}`,
-            t.hentemelding ? `
-${t.hentemelding}` : "",
-            t.hentekode ? `${utstyr ? "Koden" : "Koden til n\xF8kkelen"} f\xE5r du i p\xE5minnelsen dagen f\xF8r, og den st\xE5r p\xE5 bookingsiden fra 24 timer f\xF8r henting.` : "",
-            "",
-            utstyr ? "N\xE5r du leverer, svarer du p\xE5 om utstyret er i orden. Det gj\xF8res her (du kan ogs\xE5 avbestille fra denne siden):" : "F\xF8r du kj\xF8rer, fyller du ut tilstandsrapporten \xABf\xF8r l\xE5n\xBB. N\xE5r du leverer, fyller du ut rapporten \xABetter l\xE5n\xBB.",
-            utstyr ? "" : "Begge gj\xF8res her (du kan ogs\xE5 avbestille fra denne siden):",
-            lenke(`/booking/${b.token}`),
-            "",
-            "Ta vare p\xE5 denne e-posten. Lenken er din personlige tilgang til bookingen."
-          ].join("\n"));
+          sendMal(b.epost, `${t.kategori}.${godkjent ? "godkjent" : "bekreftet"}`, bookingVerdier(b, t, {
+            kodeinfo: t.hentekode ? `${utstyr ? "Koden" : "Koden til n\xF8kkelen"} f\xE5r du i p\xE5minnelsen dagen f\xF8r, og den st\xE5r p\xE5 bookingsiden fra 24 timer f\xF8r henting.` : ""
+          }));
         }
         function avbestill(b, naaTid = L2.naa(), avAdmin = false, av = "") {
           if (!avAdmin && !L2.kanAvbestille(b, naaTid)) return { feil: ["Bookingen kan ikke avbestilles lenger."] };
@@ -7303,21 +8077,10 @@ ${t.hentemelding}` : "",
           db2.prepare("UPDATE booking SET status = 'avbestilt', behandlet_av = ? WHERE id = ?").run(avAdmin ? av : "", b.id);
           const t = tilhenger(b.tilhenger_id);
           if (avAdmin) {
-            post2.send(b.epost, `Booking kansellert: ${t.navn}`, [
-              `Hei ${b.navn},`,
-              "",
-              `Bookingen din av ${t.navn} (${L2.visPeriode(b.fra, b.til)}) er kansellert av borettslaget.`,
-              "",
-              "Du kan booke en annen tid her:",
-              lenke(L2.ord(t).side)
-            ].join("\n"));
+            sendMal(b.epost, `${t.kategori}.kansellert`, bookingVerdier(b, t));
             return { ok: true };
           }
-          post2.send(b.epost, `Booking avbestilt: ${t.navn}`, [
-            `Hei ${b.navn},`,
-            "",
-            `Bookingen av ${t.navn} (${L2.visPeriode(b.fra, b.til)}) er avbestilt.`
-          ].join("\n"));
+          sendMal(b.epost, `${t.kategori}.avbestilt`, bookingVerdier(b, t));
           return { ok: true };
         }
         function sendRapport(b, type, skjema, filer2 = [], naaTid = L2.naa()) {
@@ -7461,14 +8224,7 @@ ${t.hentemelding}` : "",
         function varsleBerorteLanere(t, naaTid, kommentar) {
           const kommende = db2.prepare("SELECT * FROM booking WHERE tilhenger_id = ? AND status IN ('venter', 'bekreftet') AND til > ?").all(t.id, naaTid);
           for (const k of kommende) {
-            post2.send(k.epost, `Viktig: ${t.navn} er ute av drift`, [
-              `Hei ${k.navn},`,
-              "",
-              `${t.navn}, som du har booket ${L2.visPeriode(k.fra, k.til)}, er satt ut av drift${kommentar ? `: ${kommentar}` : "."}`,
-              `${L2.ord(t).Den} kan ikke brukes f\xF8r feilen er utbedret. Du f\xE5r ny beskjed n\xE5r ${t.kategori === "utstyr" ? "det" : "den"} er i drift igjen.`,
-              "",
-              `Se eller avbestill bookingen: ${lenke(`/booking/${k.token}`)}`
-            ].join("\n"));
+            sendMal(k.epost, `${t.kategori}.uteAvDrift`, bookingVerdier(k, t, { kommentar: kommentar || "" }));
           }
         }
         function feilFraToken(tk) {
@@ -7492,12 +8248,7 @@ ${t.hentemelding}` : "",
           if (t.ute_av_drift && !uteAvDrift) {
             const kommende = db2.prepare("SELECT * FROM booking WHERE tilhenger_id = ? AND status = 'bekreftet' AND til > ?").all(tilhengerId, naaTid);
             for (const k of kommende) {
-              post2.send(k.epost, `${t.navn} er i drift igjen`, [
-                `Hei ${k.navn},`,
-                "",
-                `${t.navn} er i drift igjen, og bookingen din (${L2.visPeriode(k.fra, k.til)}) gjelder som f\xF8r.`,
-                lenke(`/booking/${k.token}`)
-              ].join("\n"));
+              sendMal(k.epost, `${t.kategori}.iDrift`, bookingVerdier(k, t));
             }
           }
         }
@@ -7515,28 +8266,12 @@ ${t.hentemelding}` : "",
           const om24 = L2.leggTilTimer(naaTid, 24);
           for (const b of db2.prepare("SELECT * FROM booking WHERE status = 'bekreftet' AND paminnelse_start = 0 AND fra <= ? AND fra > ?").all(om24, naaTid)) {
             const t = tilhenger(b.tilhenger_id);
-            post2.send(b.epost, `P\xE5minnelse: du henter ${t.navn} ${L2.visTid(b.fra)}`, [
-              `Hei ${b.navn},`,
-              "",
-              `Du henter ${t.navn} ${L2.visTid(b.fra)} p\xE5 ${t.hentested || "avtalt sted"}.`,
-              t.hentemelding ? `
-${t.hentemelding}` : "",
-              t.hentekode ? `${t.kategori === "utstyr" ? "Kode" : "Kode til n\xF8kkelen"}: ${t.hentekode}` : "",
-              "",
-              t.kategori === "utstyr" ? "Bookingen din:" : "Husk \xE5 fylle ut tilstandsrapporten \xABf\xF8r l\xE5n\xBB n\xE5r du henter:",
-              lenke(`/booking/${b.token}`)
-            ].join("\n"));
+            sendMal(b.epost, `${t.kategori}.henting`, bookingVerdier(b, t, { hentested: t.hentested || "avtalt sted", kode: t.hentekode || "" }));
             db2.prepare("UPDATE booking SET paminnelse_start = 1 WHERE id = ?").run(b.id);
           }
           for (const b of db2.prepare("SELECT * FROM booking WHERE status = 'aktiv' AND paminnelse_slutt = 0 AND til <= ? AND til > ?").all(om24, naaTid)) {
             const t = tilhenger(b.tilhenger_id);
-            post2.send(b.epost, `P\xE5minnelse: lever ${t.navn} innen ${L2.visTid(b.til)}`, [
-              `Hei ${b.navn},`,
-              "",
-              `${t.navn} skal leveres innen ${L2.visTid(b.til)}.`,
-              t.kategori === "utstyr" ? "Husk \xE5 svare p\xE5 om utstyret er i orden n\xE5r du leverer:" : "Husk \xE5 fylle ut tilstandsrapporten \xABetter l\xE5n\xBB n\xE5r du leverer:",
-              lenke(`/booking/${b.token}`)
-            ].join("\n"));
+            sendMal(b.epost, `${t.kategori}.levering`, bookingVerdier(b, t));
             db2.prepare("UPDATE booking SET paminnelse_slutt = 1 WHERE id = ?").run(b.id);
           }
           const fristFor = (t) => Math.max(0, Number(innstFor(t).rapportFristTimer) || 0);
@@ -7545,15 +8280,7 @@ ${t.hentemelding}` : "",
             const frist = fristFor(t);
             if (L2.leggTilTimer(b.til, Math.min(2, frist / 2)) > naaTid) continue;
             if (frist > 0 && L2.leggTilTimer(b.til, frist) <= naaTid) continue;
-            post2.send(b.epost, `Rapport mangler: ${t.navn}`, [
-              `Hei ${b.navn},`,
-              "",
-              `L\xE5net av ${t.navn} ble avsluttet ${L2.visTid(b.til)}, men tilstandsrapporten \xABetter l\xE5n\xBB er ikke sendt.`,
-              `${L2.ord(t).Den} regnes som levert, men rapporten m\xE5 sendes innen ${L2.visTid(L2.leggTilTimer(b.til, frist))}. Etter fristen kan den ikke lenger sendes.`,
-              "",
-              `Lever rapporten her, s\xE5 neste l\xE5ner vet hvilken stand ${L2.ord(t).den} er i:`,
-              lenke(`/booking/${b.token}`)
-            ].join("\n"));
+            sendMal(b.epost, `${t.kategori}.rapportMangler`, bookingVerdier(b, t, { frist: L2.visTid(L2.leggTilTimer(b.til, frist)) }));
             db2.prepare("UPDATE booking SET paminnelse_rapport = 1 WHERE id = ?").run(b.id);
           }
           for (const b of db2.prepare("SELECT * FROM booking WHERE status = 'aktiv' AND til <= ?").all(naaTid)) {
@@ -7561,12 +8288,7 @@ ${t.hentemelding}` : "",
             const frist = fristFor(t);
             if (L2.leggTilTimer(b.til, frist) > naaTid) continue;
             db2.prepare("UPDATE booking SET status = 'fullfort', uten_rapport = 1 WHERE id = ?").run(b.id);
-            post2.send(b.epost, `Fristen for rapport er ute: ${t.navn}`, [
-              `Hei ${b.navn},`,
-              "",
-              `Fristen for rapporten \xABetter l\xE5n\xBB gikk ut ${L2.visTid(L2.leggTilTimer(b.til, frist))}.`,
-              `L\xE5net av ${t.navn} er avsluttet og registrert som levert uten rapport.`
-            ].join("\n"));
+            sendMal(b.epost, `${t.kategori}.rapportFrist`, bookingVerdier(b, t, { frist: L2.visTid(L2.leggTilTimer(b.til, frist)) }));
           }
           db2.prepare("UPDATE booking SET status = 'avbestilt' WHERE status IN ('bekreftet', 'venter') AND til <= ?").run(L2.leggTilTimer(naaTid, -24));
           sendUkesvarsel(naaTid);
@@ -7584,7 +8306,8 @@ ${t.hentemelding}` : "",
           const ryddet = slettGamleBilderOgTekst(naaTid);
           const tunstueJobb = tunstue.kjorJobber(naaTid);
           const bandromJobb = bandrom.kjorJobber(naaTid);
-          return { anonymisert, ...ryddet, tunstue: tunstueJobb, bandrom: bandromJobb };
+          const epostlisteJobb = epostliste.kjorJobber(naaTid);
+          return { anonymisert, ...ryddet, tunstue: tunstueJobb, bandrom: bandromJobb, epostliste: epostlisteJobb };
         }
         function slettGamleBilderOgTekst(naaTid = L2.naa()) {
           const innst = hentInnstillinger(db2);
@@ -7664,11 +8387,14 @@ ${t.hentemelding}` : "",
             }
           }
         }
-        const tunstue = lagTunstue(db2, post2, config2, { mottakere, logg });
-        const bandrom = lagBandrom(db2, post2, config2, { mottakere, logg });
+        const tunstue = lagTunstue(db2, post2, config2, { mottakere, logg, sendMal });
+        const bandrom = lagBandrom(db2, post2, config2, { mottakere, logg, sendMal });
+        const epostliste = lagEpostliste(db2, post2, config2, { logg });
         return {
           tunstue,
           bandrom,
+          eposttekster,
+          epostliste,
           logg,
           hendelser,
           innstFor,
@@ -8663,107 +9389,164 @@ ${t.hentemelding}` : "",
     }
   });
 
-  // src/tekst.js
-  var require_tekst = __commonJS({
-    "src/tekst.js"(exports, module) {
-      var esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
-      function slug(s) {
-        return String(s || "").toLowerCase().replace(/æ/g, "ae").replace(/ø/g, "o").replace(/å/g, "a").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 80) || "side";
+  // src/epostvisning.js
+  var require_epostvisning = __commonJS({
+    "src/epostvisning.js"(exports, module) {
+      "use strict";
+      var { html, raa, layout, melding, feilliste, adminMeny } = require_views();
+      var L2 = require_logic();
+      var { GRUPPER, STIKKORD } = require_eposttekster();
+      var EPOST_FANER = { tilhenger: ["tilhenger"], utstyr: ["utstyr"], tunstua: ["tunstua", "bandrom"] };
+      var fanesti = (fane) => `/admin/eposttekster/${fane}`;
+      function adminEposttekster({ fane, grupper, bruker, melding: m, config: config2 }) {
+        return layout("E-posttekster", html`
+    <h1>E-posttekster</h1>
+    ${adminMeny(fanesti(fane), bruker)}
+    ${melding(m)}
+    <p class="ingress">Dette er e-postene som går til ${fane === "tunstua" ? "leietakerne av tunstua og bandrommet" : fane === "utstyr" ? "dem som l\xE5ner utstyr" : "dem som l\xE5ner tilhenger"}.
+      Du kan endre emnet og teksten. Stikkord i krøllparentes, for eksempel {navn}, fylles inn automatisk når e-posten sendes.</p>
+    ${grupper.map((g) => html`<section class="panel">
+      <h2>${GRUPPER[g.gruppe].navn}</h2>
+      <ul class="mal-liste">${g.maler.map((x) => html`<li>
+        <a href="${fanesti(fane)}/${x.id}"><strong>${x.navn}</strong></a>${x.endret ? html` <span class="merkelapp endret">Endret</span>` : ""}
+        <span class="liten">${x.naar}</span>
+      </li>`)}</ul>
+    </section>`)}`, { config: config2, admin: bruker, aktiv: "admin" });
       }
-      var tryggUrl = (u) => /^(https?:\/\/|mailto:|tel:|\/(?!\/))/i.test(u);
-      function linje(s) {
-        const deler = [];
-        const re = /\[([^\]\n]{1,200})\]\(([^)\s]{1,500})\)|\*\*([^*\n]{1,500})\*\*|(https?:\/\/[^\s<>()]+[^\s<>().,;:!?»"'])|([\w.+-]+@[\w-]+(?:\.[\w-]+)+)/g;
-        let sist = 0;
-        let m;
-        while (m = re.exec(s)) {
-          deler.push(esc(s.slice(sist, m.index)));
-          if (m[1] !== void 0) {
-            const u = m[2].trim();
-            deler.push(tryggUrl(u) ? `<a href="${esc(u)}"${/^https?:/i.test(u) ? ' rel="noopener"' : ""}>${esc(m[1])}</a>` : esc(m[0]));
-          } else if (m[3] !== void 0) deler.push(`<strong>${esc(m[3])}</strong>`);
-          else if (m[4] !== void 0) deler.push(`<a href="${esc(m[4])}" rel="noopener">${esc(m[4])}</a>`);
-          else deler.push(`<a href="mailto:${esc(m[5])}">${esc(m[5])}</a>`);
-          sist = re.lastIndex;
-        }
-        deler.push(esc(s.slice(sist)));
-        return deler.join("");
+      function adminEposttekst({ fane, mal, skjema, visning, feil, bruker, melding: m, config: config2 }) {
+        const s = skjema || mal;
+        const endret = s.emne !== mal.standardEmne || s.tekst !== mal.standardTekst;
+        return layout(`E-post: ${mal.navn}`, html`
+    <p class="smule"><a href="${fanesti(fane)}">← E-posttekster</a></p>
+    <h1>${mal.navn} <span class="liten">(${GRUPPER[mal.gruppe].navn})</span></h1>
+    ${adminMeny(fanesti(fane), bruker)}
+    ${melding(m)}
+    ${feilliste(feil)}
+    <p class="ingress">${mal.naar}</p>
+    <div class="to-deler">
+      <form method="post" action="${fanesti(fane)}/${mal.id}" class="skjema panel">
+        <label>Emne<input name="emne" required maxlength="200" value="${s.emne}"></label>
+        <label>Tekst<textarea name="tekst" rows="18" required maxlength="6000" class="mal-tekst">${s.tekst}</textarea></label>
+        ${mal.endret ? html`<p class="hjelp">Sist endret ${L2.visTid(mal.endret)}${mal.endret_av ? ` av ${mal.endret_av}` : ""}.</p>` : html`<p class="hjelp">Dette er standardteksten.</p>`}
+        <div class="knapperad">
+          <button class="knapp" name="handling" value="lagre">Lagre</button>
+          <button class="knapp sekundar" name="handling" value="forhandsvis">Forhåndsvis</button>
+          ${mal.endret || endret ? html`<button class="knapp sekundar" name="handling" value="tilbakestill" data-bekreft="Vil du hente tilbake standardteksten? Det du har skrevet, forsvinner.">Tilbakestill til standard</button>` : ""}
+        </div>
+      </form>
+      <div>
+        <section class="panel">
+          <h2>Stikkord</h2>
+          <p class="hjelp">Fylles inn når e-posten sendes. Er et stikkord tomt, for eksempel {grunn} når det ikke er gitt noen grunn, tas hele linjen bort.</p>
+          <dl class="stikkord">${mal.stikkord.map((k) => html`<dt><code>{${k}}</code></dt><dd>${STIKKORD[k][0]}</dd>`)}</dl>
+        </section>
+        <section class="panel epost-forhand" id="forhandsvisning">
+          <h2>Forhåndsvisning</h2>
+          <p class="hjelp">Med eksempler i stedet for stikkordene.</p>
+          <p><strong>Emne:</strong> ${visning.emne}</p>
+          <pre class="epost-tekst">${visning.tekst}</pre>
+        </section>
+      </div>
+    </div>`, { config: config2, admin: bruker, aktiv: "admin" });
       }
-      function tilHtml(tekst) {
-        const linjer = String(tekst || "").replace(/\r\n?/g, "\n").split("\n");
-        const ut = [];
-        let avsnitt = [];
-        let liste = null;
-        const brukt = /* @__PURE__ */ new Set();
-        const lukkAvsnitt = () => {
-          if (avsnitt.length) {
-            ut.push(`<p>${avsnitt.map(linje).join("<br>")}</p>`);
-            avsnitt = [];
-          }
+      function paameldingBoks({ epost = "", id = "epostliste" } = {}) {
+        return html`<div class="sideboks epostliste-boks" id="${id}">
+    <h2>Få nyhetene på e-post</h2>
+    <p>Meld deg på, så får du en e-post når styret legger ut en nyhet, for eksempel om vannstans eller dugnad.</p>
+    <form method="post" action="/epostliste" class="skjema kompakt">
+      <label>E-postadressen din<input type="email" name="epost" required autocomplete="email" maxlength="200" value="${epost}"></label>
+      <label class="robotfelle" aria-hidden="true">La dette feltet stå tomt<input name="nettsted" tabindex="-1" autocomplete="off"></label>
+      <button class="knapp">Meld meg på</button>
+    </form>
+    <p class="liten">Du får en e-post med en lenke du må trykke på for å bekrefte. Du kan melde deg av når som helst. <a href="/personvern#epostliste">Personvern</a></p>
+  </div>`;
+      }
+      function epostlisteSide({ tilstand = "skjema", epost = "", feil, token = "", config: config2, admin = false }) {
+        const tekster = {
+          sendt: ["Sjekk e-posten din", html`<p>Vi har sendt en e-post til <strong>${epost}</strong>. Trykk på lenken i den for å bekrefte påmeldingen.</p>
+      <p class="hjelp">Finner du den ikke, kan du se i søppelpost. Står adressen allerede på listen, får du ingen ny e-post.</p>`],
+          bekreftet: ["Du er p\xE5meldt", html`<p>Takk! Du får nå nyhetene fra ${config2.borettslag || "borettslaget"} på e-post (${epost}).</p>
+      <p class="hjelp">Hver e-post har en lenke nederst for å melde seg av.</p>`],
+          ukjent: ["Lenken virker ikke", html`<p>Lenken er ikke gyldig lenger. Kanskje du allerede har meldt deg av, eller påmeldingen ble ikke bekreftet innen 7 dager.</p>
+      <p>Du kan melde deg på igjen her:</p>${paameldingBoks()}`],
+          av: ["Meld deg av", html`<p>Vil du slutte å få nyhetene på e-post (${epost})? Adressen slettes fra listen.</p>
+      <form method="post" action="/epostliste/av/${token}"><button class="knapp">Meld meg av</button></form>`],
+          avmeldt: ["Du er meldt av", html`<p>${epost} er slettet fra e-postlisten, og du får ingen flere nyheter på e-post.</p>
+      <p class="hjelp">Nyhetene finner du fortsatt under <a href="/aktuelt">Aktuelt</a>.</p>`]
         };
-        const lukkListe = () => {
-          if (liste) {
-            ut.push(`<${liste.type}>${liste.punkter.map((p) => `<li>${linje(p)}</li>`).join("")}</${liste.type}>`);
-            liste = null;
-          }
-        };
-        for (const r\u00E5 of linjer) {
-          const l = r\u00E5.trim();
-          let m;
-          if (!l) {
-            lukkAvsnitt();
-            lukkListe();
-            continue;
-          }
-          if (m = l.match(/^(#{2,3})\s+(.+)$/)) {
-            lukkAvsnitt();
-            lukkListe();
-            let id = slug(m[2]);
-            let n = 2;
-            while (brukt.has(id)) id = `${slug(m[2])}-${n++}`;
-            brukt.add(id);
-            ut.push(`<h${m[1].length} id="${id}">${linje(m[2])}</h${m[1].length}>`);
-            continue;
-          }
-          if ((m = l.match(/^[-*•]\s+(.+)$/)) || (m = l.match(/^(\d{1,3})[.)]\s+(.+)$/))) {
-            const type = /^\d/.test(l) ? "ol" : "ul";
-            lukkAvsnitt();
-            if (liste && liste.type !== type) lukkListe();
-            if (!liste) liste = { type, punkter: [] };
-            liste.punkter.push(m[2] !== void 0 ? m[2] : m[1]);
-            continue;
-          }
-          lukkListe();
-          avsnitt.push(l);
-        }
-        lukkAvsnitt();
-        lukkListe();
-        return ut.join("\n");
+        const [tittel, innhold] = tekster[tilstand] || ["F\xE5 nyhetene p\xE5 e-post", html`${feilliste(feil)}${paameldingBoks({ epost })}`];
+        return layout(tittel, html`
+    <p class="smule"><a href="/aktuelt">← Aktuelt</a></p>
+    <h1>${tittel}</h1>
+    <div class="smal">${innhold}</div>`, { config: config2, admin, aktiv: "/aktuelt" });
       }
-      function overskrifter(tekst) {
-        const ut = [];
-        const brukt = /* @__PURE__ */ new Set();
-        for (const l of String(tekst || "").split(/\r?\n/)) {
-          const m = l.trim().match(/^(#{2,3})\s+(.+)$/);
-          if (!m) continue;
-          let id = slug(m[2]);
-          let n = 2;
-          while (brukt.has(id)) id = `${slug(m[2])}-${n++}`;
-          brukt.add(id);
-          if (m[1].length === 2) ut.push({ id, tekst: m[2].replace(/\*\*/g, "") });
-        }
-        return ut;
+      function adminEpostliste({ abonnenter, utsendinger, perTime, bruker, melding: m, feil, skjema = {}, config: config2 }) {
+        const bekreftet = abonnenter.filter((a) => a.status === "bekreftet").length;
+        const ventende = utsendinger.filter((u) => !u.ferdig);
+        return layout("E-postliste", html`
+    <h1>Nettside</h1>
+    ${adminMeny("/admin/nettside/epostliste", bruker)}
+    ${melding(m)}
+    ${feilliste(feil)}
+    <p class="ingress"><strong>${bekreftet}</strong> ${bekreftet === 1 ? "person f\xE5r" : "personer f\xE5r"} nyhetene på e-post${abonnenter.length > bekreftet ? html`, og ${abonnenter.length - bekreftet} har ikke bekreftet ennå` : ""}.
+      Nyheter sendes fra siden til hver nyhet, med knappen «Send på e-post til abonnentene».</p>
+    ${ventende.length ? html`<div class="varsel info">${ventende.map((u) => html`<p>Sender «${u.emne}»: ${u.sendt} av ${u.antall} er sendt. Resten sendes automatisk, høyst ${perTime} i timen.</p>`)}</div>` : ""}
+
+    <section class="panel">
+      <h2>Abonnenter</h2>
+      <table class="tabell">
+        <thead><tr><th>E-post</th><th>Status</th><th>Påmeldt</th><th>Hvordan</th><th></th></tr></thead>
+        <tbody>${abonnenter.map((a) => html`<tr>
+          <td>${a.epost}</td>
+          <td>${a.status === "bekreftet" ? html`<span class="merkelapp ledig">Bekreftet</span>` : html`<span class="merkelapp venter">Venter på bekreftelse</span>`}</td>
+          <td>${L2.visTid(a.opprettet)}${a.bekreftet ? html`<br><span class="liten">bekreftet ${L2.visTid(a.bekreftet)}</span>` : ""}</td>
+          <td class="liten">${a.kilde}</td>
+          <td><form method="post" action="/admin/nettside/epostliste/${a.id}/slett" data-bekreft="Slette ${a.epost} fra e-postlisten?"><button class="lenke fare">Slett</button></form></td>
+        </tr>`)}
+        ${abonnenter.length === 0 ? html`<tr><td colspan="5">Ingen har meldt seg på ennå.</td></tr>` : ""}</tbody>
+      </table>
+    </section>
+
+    <div class="to-deler">
+      <section class="panel">
+        <h2>Legg til en adresse</h2>
+        <form method="post" action="/admin/nettside/epostliste/ny" class="skjema">
+          <label>E-post<input type="email" name="epost" required maxlength="200" value="${skjema.epost || ""}"></label>
+          <button class="knapp">Legg til og send bekreftelse</button>
+        </form>
+        <p class="hjelp">For eksempel en beboer som har spurt deg. Vedkommende får en e-post og må selv bekrefte påmeldingen. Ubekreftede adresser slettes etter 7 dager.</p>
+      </section>
+      <section class="panel">
+        <h2>Utsending</h2>
+        <form method="post" action="/admin/nettside/epostliste/innstillinger" class="skjema">
+          <label>Høyst antall e-poster i timen<input type="number" name="epostlistePerTime" min="10" max="5000" value="${perTime}"></label>
+          <button class="knapp sekundar">Lagre</button>
+        </form>
+        <p class="hjelp">E-postleverandøren har en grense for hvor mange e-poster som kan sendes i timen (hos Domeneshop noen hundre). Er det flere abonnenter enn grensen, sendes resten automatisk de neste timene.</p>
+      </section>
+    </div>
+
+    ${utsendinger.length ? html`<section class="panel">
+      <h2>Sendte nyheter</h2>
+      <table class="tabell">
+        <thead><tr><th>Nyhet</th><th>Startet</th><th>Sendt</th></tr></thead>
+        <tbody>${utsendinger.map((u) => html`<tr><td><a href="/admin/nettside/nyhet/${u.nyhet_id}">${u.emne}</a></td><td>${L2.visTid(u.startet)}${u.startet_av ? html`<br><span class="liten">av ${u.startet_av}</span>` : ""}</td>
+          <td>${u.sendt} av ${u.antall}${u.ferdig ? "" : html` <span class="merkelapp venter">Sender</span>`}</td></tr>`)}</tbody>
+      </table>
+    </section>` : ""}`, { config: config2, admin: bruker, aktiv: "admin" });
       }
-      function renTekst(tekst) {
-        return String(tekst || "").replace(/\[([^\]\n]+)\]\(([^)\s]+)\)/g, "$1").replace(/\*\*([^*\n]+)\*\*/g, "$1").replace(/^#{2,3}\s+/gm, "");
+      function nyhetUtsending({ n, antall, utsendinger = [], perTime }) {
+        const pagaar = utsendinger.find((u) => !u.ferdig);
+        return html`<section class="panel" id="send-epost">
+    <h2>Send på e-post</h2>
+    ${utsendinger.map((u) => html`<p>${u.ferdig ? "Sendt" : "Sender n\xE5"} ${L2.visTid(u.startet)}${u.startet_av ? ` av ${u.startet_av}` : ""}: ${u.sendt} av ${u.antall} e-poster${u.ferdig ? "." : ` er sendt. Resten sendes automatisk, h\xF8yst ${perTime} i timen.`}</p>`)}
+    ${!n.synlig ? html`<p class="hjelp">Nyheten er en kladd. Publiser den på nettsiden først, så kan du sende den på e-post.</p>` : !antall ? html`<p class="hjelp">Ingen har meldt seg på e-postlisten ennå. <a href="/admin/nettside/epostliste">Se e-postlisten</a></p>` : pagaar ? "" : html`<form method="post" action="/admin/nettside/nyhet/${n.id}/send" data-bekreft="${utsendinger.length ? `Nyheten er allerede sendt. Vil du sende \xAB${n.tittel}\xBB \xE9n gang til, til ${antall} abonnenter?` : `Sende \xAB${n.tittel}\xBB p\xE5 e-post til ${antall} abonnenter?`}">
+          <button class="knapp">${utsendinger.length ? "Send p\xE5 e-post igjen" : "Send p\xE5 e-post til abonnentene"}</button>
+          <span class="hjelp">${antall} ${antall === 1 ? "person" : "personer"} får e-posten. Du kan også sende senere.</span>
+        </form>`}
+  </section>`;
       }
-      function utdrag(tekst, maks = 160) {
-        const t = renTekst(tekst).replace(/^\s*([-*•]|\d+[.)])\s+/gm, "").replace(/\s+/g, " ").trim();
-        if (t.length <= maks) return t;
-        const kutt = t.slice(0, maks);
-        return `${kutt.slice(0, Math.max(kutt.lastIndexOf(" "), maks - 20)).replace(/[,.;:–-]+$/, "")}\u2026`;
-      }
-      module.exports = { tilHtml, overskrifter, renTekst, utdrag, slug, esc };
+      module.exports = { adminEposttekster, adminEposttekst, EPOST_FANER, paameldingBoks, epostlisteSide, adminEpostliste, nyhetUtsending };
     }
   });
 
@@ -8774,6 +9557,7 @@ ${t.hentemelding}` : "",
       var T = require_tekst();
       var { html, raa, layout, ikon, melding, feilliste, adminMeny, filListe, filOpplasting, piler } = require_views();
       var { erStyret, erWeb, erAnsvarlig, erTeknisk, erUtstyr, erTunstue, kanKopi } = require_roller();
+      var EV = require_epostvisning();
       var kort = (config2) => String(config2 && config2.borettslag || "Borettslaget").replace(/ borettslag$/i, "");
       var foto = (filnavn) => filnavn ? raa(`data-foto="/opplastet/${T.esc(filnavn)}" style="--foto:url('/opplastet/${T.esc(filnavn)}')"`) : "";
       var dato = (iso) => L2.visDato(String(iso || "").slice(0, 10));
@@ -8817,6 +9601,7 @@ ${t.hentemelding}` : "",
           ${styreleder ? html`<p><strong>Styreleder:</strong> ${styreleder.navn}</p><p class="kontaktlinjer">${kontaktLinjer(styreleder)}</p>` : ""}
           <p><a href="/kontakt">Kontakt oss →</a></p>
         </div>
+        ${EV.paameldingBoks()}
         ${snarveier.length ? html`<div class="sideboks"><h2>Snarveier</h2><ul>${snarveier.map((s) => html`<li><a href="${s.url}" ${raa(/^https?:/.test(s.url) ? 'rel="noopener" target="_blank"' : "")}>${s.tekst}</a></li>`)}</ul></div>` : ""}
         ${innst.nettsideOm ? html`<div class="sideboks"><h2>Om borettslaget</h2>${tekstHtml(innst.nettsideOm)}</div>` : ""}
       </aside>
@@ -8832,7 +9617,12 @@ ${t.hentemelding}` : "",
         return layout("Aktuelt", html`
     <div class="sidebanner" ${foto(innst.bildeAktuelt)}><h1>Aktuelt</h1></div>
     <p class="ingress">Nyheter og informasjonsskriv fra styret.</p>
-    ${nyheter.length ? [...perAar].map(([a, liste]) => html`<h2 class="aar">${a}</h2><ul class="nyhetsliste">${liste.map(nyhetKort)}</ul>`) : html`<p class="tom">Ingen nyheter ennå.</p>`}`, { config: config2, admin, aktiv: "/aktuelt" });
+    <div class="to-sp">
+      <div>
+        ${nyheter.length ? [...perAar].map(([a, liste]) => html`<h2 class="aar">${a}</h2><ul class="nyhetsliste">${liste.map(nyhetKort)}</ul>`) : html`<p class="tom">Ingen nyheter ennå.</p>`}
+      </div>
+      <aside>${EV.paameldingBoks()}</aside>
+    </div>`, { config: config2, admin, aktiv: "/aktuelt" });
       }
       function nyhetSide({ n, filer: filer2, config: config2, admin = false }) {
         return layout(n.tittel, html`
@@ -8852,7 +9642,7 @@ ${t.hentemelding}` : "",
     ${innst.nettsideBoHer ? html`<p class="ingress">${innst.nettsideBoHer}</p>` : ""}
     ${sider.length ? html`<ul class="kortnett">${sider.map((s) => html`<li><a href="/bo-her/${s.slug}"><strong>${s.tittel}</strong>${s.beskrivelse ? html`<span>${s.beskrivelse}</span>` : ""}</a></li>`)}</ul>` : html`<p class="tom">Ingen sider ennå.</p>`}
     ${dokumenter.length ? html`<h2 class="mellom">Dokumenter</h2>${filListe(dokumenter)}` : ""}
-    <p class="ogsaa"><a href="/bruksanvisninger">Bruksanvisninger for tilhengere, tunstua og utstyr</a></p>`, { config: config2, admin, aktiv: "/bo-her" });
+    <p class="ogsaa"><a href="/lan">Bruksanvisninger finner du under Lån og leie, på siden for det du låner eller leier</a></p>`, { config: config2, admin, aktiv: "/bo-her" });
       }
       function boHerSide({ s, filer: filer2, config: config2, admin = false }) {
         const innhold = T.overskrifter(s.tekst);
@@ -8907,19 +9697,6 @@ ${t.hentemelding}` : "",
     ${tun.length ? html`<h2 class="mellom">Tunkontakter</h2>${kortliste(tun)}` : ""}
     ${andre.length ? html`<h2 class="mellom">Andre kontakter</h2>${kortliste(andre)}` : ""}
     ${!kontakter.length ? html`<p class="tom">Styret har ikke lagt inn kontaktpersoner ennå.</p>` : ""}`, { config: config2, admin, aktiv: "/kontakt" });
-      }
-      function bruksanvisninger({ grupper, config: config2, admin = false }) {
-        const tom = grupper.every((g) => !g.filer.length && !(g.ting || []).some((x) => x.filer.length));
-        return layout("Bruksanvisninger", html`
-    <h1>Bruksanvisninger</h1>
-    <p class="ingress">Bruksanvisninger og nyttige filer for det du kan låne og leie.</p>
-    ${tom ? html`<p class="tom">Ingen bruksanvisninger er lagt inn ennå.</p>` : ""}
-    ${grupper.filter((g) => g.filer.length || (g.ting || []).some((x) => x.filer.length)).map((g) => html`<section class="panel bruks">
-      <h2>${g.navn}</h2>
-      ${filListe(g.filer)}
-      ${(g.ting || []).filter((x) => x.filer.length).map((x) => html`<h3><a href="${L2.ord(x.t).side}">${x.t.navn}</a></h3>${filListe(x.filer)}`)}
-    </section>`)}
-    ${admin && erAnsvarlig(admin) ? html`<p class="ogsaa"><a href="/admin/bruksanvisninger">Legg til eller slett bruksanvisninger</a></p>` : ""}`, { config: config2, admin, aktiv: "/bruksanvisninger" });
       }
       var VERKTOY = html`<div class="verktoylinje" role="toolbar" aria-label="Formatering">
   <button type="button" data-format="overskrift" title="Overskrift (kommer også i innholdslisten)">Overskrift</button>
@@ -9007,7 +9784,7 @@ ${t.hentemelding}` : "",
       ${!nyheter.length ? html`<p class="tom">Ingen nyheter ennå.</p>` : ""}
     </section>`, { config: config2, admin: bruker, aktiv: "admin" });
       }
-      function adminNyhetSkjema({ n = null, skjema = null, filer: filer2 = [], versjoner = [], feil, bruker, melding: m, config: config2 }) {
+      function adminNyhetSkjema({ n = null, skjema = null, filer: filer2 = [], versjoner = [], utsending = null, feil, bruker, melding: m, config: config2 }) {
         const ny = !n;
         const d = skjema || n || { synlig: 1, dato: L2.naa().slice(0, 10) };
         return layout(ny ? "Ny nyhet" : `Endre ${n.tittel}`, html`
@@ -9025,7 +9802,8 @@ ${t.hentemelding}` : "",
       <button class="knapp">${ny ? "Lagre nyheten" : "Lagre endringene"}</button>
       ${!ny ? html` <a class="knapp sekundar" href="/aktuelt/${n.id}" target="_blank" rel="noopener">Se nyheten</a>` : ""}
     </form>
-    ${ny ? html`<p class="hjelp">Når nyheten er lagret, kan du legge til vedlegg (for eksempel infoskrivet som PDF).</p>` : html`
+    ${ny ? html`<p class="hjelp">Når nyheten er lagret, kan du legge til vedlegg (for eksempel infoskrivet som PDF) og sende den på e-post til dem som har meldt seg på.</p>` : html`
+    ${utsending ? EV.nyhetUtsending({ n, ...utsending }) : ""}
     <section class="panel">
       <h2>Vedlegg</h2>
       ${filListe(filer2, { slett: true, tilbake: `/admin/nettside/nyhet/${n.id}`, tom: "Ingen vedlegg." })}
@@ -9093,7 +9871,7 @@ ${t.hentemelding}` : "",
     ${adminMeny("/admin/bruksanvisninger", bruker)}
     ${melding(m)}
     ${feilliste(feil)}
-    <p class="ingress">Filene vises under <a href="/bruksanvisninger">Lån og leie → Bruksanvisninger</a>, og på siden til tilhengeren eller utstyret de hører til.</p>
+    <p class="ingress">Bruksanvisningene vises under Lån og leie: på siden for tilhengerne, utstyret, tunstua og bandrommet, og på siden til tilhengeren eller tingen de hører til. Du ser bare det du har ansvar for: teknisk tilhengerne og utstyret, tunstueansvarlig tunstua og bandrommet, webredaktøren og styret alt.</p>
     ${grupper.map((g) => html`<section class="panel">
       <h2>${g.navn}</h2>
       ${g.kanEndre ? html`${filListe(g.filer, { slett: true, tilbake: "/admin/bruksanvisninger", tom: "Ingen filer." })}
@@ -9150,7 +9928,6 @@ ${t.hentemelding}` : "",
         boHer,
         boHerSide,
         kontakt,
-        bruksanvisninger,
         adminSider,
         adminSideSkjema,
         adminNyheter,
@@ -9171,9 +9948,9 @@ ${t.hentemelding}` : "",
   var require_bandromvisning = __commonJS({
     "src/bandromvisning.js"(exports, module) {
       var L2 = require_logic();
-      var { html, raa, layout, melding, feilliste, adminMeny, laanHjem } = require_views();
+      var { html, raa, layout, melding, feilliste, adminMeny, laanHjem, bruksPanel } = require_views();
       var { erStyret } = require_roller();
-      var { STATUS, UKEDAGER, PERIODER, tidTekst, kr, forsteForfall } = require_bandrom();
+      var { STATUS, UKEDAGER, PERIODER, BETALINGSMAATER, tidTekst, kr, forsteForfall } = require_bandrom();
       var dato = (iso) => iso ? L2.visDato(String(iso).slice(0, 10)) : "";
       var merke = (status) => html`<span class="merkelapp br-${status}">${STATUS[status] || status}</span>`;
       var navn = (l) => l.band ? html`<a href="/admin/bandrom/${l.id}"><strong>${l.band}</strong></a><br><span class="liten">${l.navn}</span>` : html`<a href="/admin/bandrom/${l.id}"><strong>${l.navn}</strong></a>`;
@@ -9192,7 +9969,7 @@ ${t.hentemelding}` : "",
     </li>`)}
   </ul>`;
       }
-      function bandromSide({ innst, info, skjema = {}, feil, config: config2, admin = false, forhandsvisning = false }) {
+      function bandromSide({ innst, info, filer: filer2 = [], skjema = {}, feil, config: config2, admin = false, forhandsvisning = false }) {
         const fullt = info.ledige === 0;
         return layout("Bandrommet", html`
     <p class="smule"><a href="${laanHjem(config2).href}">← ${laanHjem(config2).tekst}</a></p>
@@ -9217,6 +9994,7 @@ ${t.hentemelding}` : "",
       <p><strong>Oppsigelsestid:</strong> ${innst.bandromOppsigelse}.</p>
       <details><summary>Regler for bandrommet</summary><p class="forhand">${innst.bandromRegler}</p></details>
     </section>
+    ${bruksPanel(filer2)}
 
     <section id="foresporsel">
       <h2>${fullt ? "Sett deg p\xE5 ventelisten" : "Send foresp\xF8rsel"}</h2>
@@ -9362,6 +10140,14 @@ ${t.hentemelding}` : "",
       </div>
       <p class="hjelp">Første betalingsfrist er den datoen dere avtaler (tom = startdatoen). Deretter forfaller leien samme dato hver periode.${innst.bandromOppfolging === "1" ? " Oppf\xF8lging av betaling er sl\xE5tt p\xE5." : ""}</p>
     </fieldset>
+    <fieldset><legend>Betaling</legend>
+      <div class="tre-kol">
+        <label for="betaling_maate">Betalingsmåte${velg("betaling_maate", [["", `Standard (${BETALINGSMAATER[innst.bandromBetalingMaate] || "Vipps"})`], ...Object.entries(BETALINGSMAATER)], v("betaling_maate"))}</label>
+        <label>Vipps-nummer eller kontonummer<input name="betaling_nr" maxlength="30" placeholder="Tom = standarden" value="${v("betaling_nr")}"></label>
+        <label>Merk betalingen med<input name="betaling_merk" maxlength="100" placeholder="${String(innst.bandromMerk || "").replace(/\{band\}/g, v("band") || "bandnavnet")}" value="${v("betaling_merk")}"></label>
+      </div>
+      <p class="hjelp">Tomme felt hentes fra «Innstillinger bandrom». Betalingen hentes automatisk inn i leieavtalen, kvitteringen, påminnelsen før forfall og purringen.</p>
+    </fieldset>
     <label>Notat (bare for administrasjonen)<textarea name="notat" rows="2">${v("notat")}</textarea></label>
     ${ny ? html`<p class="hjelp">Leietakeren får kvittering på e-post med tid, leie, betaling og regler. Leieavtalen sender du etterpå med knappen «Send leieavtalen til signering».</p>` : ""}
     <div class="knapperad">
@@ -9369,7 +10155,7 @@ ${t.hentemelding}` : "",
     </div>
   </form>`;
       }
-      function adminBandromLeie({ l, innst, historikk, nesteForfall, skjema, feil, melding: m, bruker, config: config2, plassFullt = false }) {
+      function adminBandromLeie({ l, innst, historikk, betaling = "", nesteForfall, skjema, feil, melding: m, bruker, config: config2, plassFullt = false }) {
         const s = skjema || l;
         const aktivEllerFerdig = ["aktiv", "avsluttet"].includes(l.status);
         return layout(`Bandrommet \u2013 ${l.band || l.navn}`, html`
@@ -9382,7 +10168,7 @@ ${t.hentemelding}` : "",
       <dt>Adresse</dt><dd>${l.adresse || "\u2013"}${l.beboer ? " (bor i borettslaget)" : ""}</dd>
       ${l.onske ? html`<dt>Ønske</dt><dd>${l.onske}</dd>` : ""}
       <dt>Registrert</dt><dd>${L2.visTid(l.opprettet)}${l.behandlet_av ? html` · behandlet av ${l.behandlet_av}` : ""}</dd>
-      ${aktivEllerFerdig ? html`<dt>Fast tid</dt><dd>${tidTekst(l)}</dd>${Number(l.leie) > 0 ? html`<dt>Betalingsfrist</dt><dd>Første ${dato(forsteForfall(l))}, deretter samme dato ${(PERIODER[l.periode] || PERIODER.maaned).mnd === 1 ? "hver m\xE5ned" : "hver periode"}</dd>` : ""}` : ""}
+      ${aktivEllerFerdig ? html`<dt>Fast tid</dt><dd>${tidTekst(l)}</dd>${Number(l.leie) > 0 ? html`<dt>Betalingsfrist</dt><dd>Første ${dato(forsteForfall(l))}, deretter samme dato ${(PERIODER[l.periode] || PERIODER.maaned).mnd === 1 ? "hver m\xE5ned" : "hver periode"}</dd>` : ""}${betaling ? html`<dt>Betaling</dt><dd>${betaling}${l.betaling_maate || l.betaling_nr || l.betaling_merk ? "" : html` <span class="liten">(standard)</span>`}</dd>` : ""}` : ""}
       ${l.avvist_grunn ? html`<dt>Grunn</dt><dd>${l.avvist_grunn}</dd>` : ""}
     </dl>
 
@@ -9491,8 +10277,17 @@ ${t.hentemelding}` : "",
         <label>Oppsigelsestid<input name="bandromOppsigelse" value="${innst.bandromOppsigelse}"></label>
         <label>Standard leie (kr, tom = ikke fastsatt)<input name="bandromLeie" inputmode="numeric" value="${innst.bandromLeie}"></label>
         <label for="bandromPeriode">Betales${velg("bandromPeriode", Object.entries(PERIODER).map(([k, p]) => [k, p.navn]), innst.bandromPeriode)}</label>
-        <label>Vipps- eller telefonnummer for betaling<input name="bandromVipps" inputmode="tel" maxlength="20" placeholder="Tom = samme som for tunstua" value="${innst.bandromVipps}"></label>
       </div>
+
+      <h2>Betaling (standard)</h2>
+      <p class="hjelp">Gjelder alle leieforhold som ikke har egen betaling. Hvert leieforhold kan ha sin egen betalingsmåte, sitt eget nummer og sin egen merking.</p>
+      <div class="to-kol">
+        <label for="bandromBetalingMaate">Betalingsmåte${velg("bandromBetalingMaate", Object.entries(BETALINGSMAATER), innst.bandromBetalingMaate)}</label>
+        <label>Vipps-nummer<input name="bandromVipps" inputmode="tel" maxlength="20" placeholder="Tom = samme som for tunstua" value="${innst.bandromVipps}"></label>
+        <label>Kontonummer<input name="bandromKonto" inputmode="numeric" maxlength="20" placeholder="F.eks. 1234.56.78901" value="${innst.bandromKonto}"></label>
+        <label>Merk betalingen med<input name="bandromMerk" maxlength="100" value="${innst.bandromMerk}"></label>
+      </div>
+      <p class="hjelp">{band} byttes ut med navnet på bandet (eller leietakeren).</p>
 
       <h2>Oppfølging av betaling</h2>
       <label class="avkrysning"><input type="checkbox" name="bandromOppfolging" value="1" ${raa(innst.bandromOppfolging === "1" ? "checked" : "")}> Følg opp betalingen</label>
@@ -9508,8 +10303,8 @@ ${t.hentemelding}` : "",
 
       <h2>Tekster</h2>
       <label>Om bandrommet (øverst på siden)<textarea name="bandromInfo" rows="3">${innst.bandromInfo}</textarea></label>
-      <label>Betaling<textarea name="bandromBetaling" rows="2">${innst.bandromBetaling}</textarea></label>
-      <p class="hjelp">{telefon} byttes ut med Vipps-nummeret over (eller tunstuas, hvis feltet er tomt). Teksten står på nettsiden, i e-postene og i leieavtalen.</p>
+      <label>Mer om betaling<textarea name="bandromBetaling" rows="2">${innst.bandromBetaling}</textarea></label>
+      <p class="hjelp">Står etter betalingsmåten, nummeret og merkingen: på nettsiden, i e-postene og i leieavtalen.</p>
       <label>Regler for bandrommet<textarea name="bandromRegler" rows="5">${innst.bandromRegler}</textarea></label>
       <label>Vilkår i leieavtalen<textarea name="bandromAvtale" rows="6">${innst.bandromAvtale}</textarea></label>
 
@@ -9898,7 +10693,7 @@ ${t.hentemelding}` : "",
             const r = db2.prepare("INSERT INTO nyhet (tittel, dato, tekst, synlig, endret, endret_av) VALUES (?, ?, ?, 1, ?, ?)").run(n.tittel, n.dato, n.tekst || "", `${n.dato}T12:00`, "Hentet fra den gamle nettsiden");
             vedlegg("nyhet", Number(r.lastInsertRowid), n.filer);
           }
-          vedlegg("felles", 0, innhold.felles);
+          vedlegg("utstyr", 0, innhold.utstyr || innhold.felles);
           for (const [k, v] of Object.entries(innhold.innstillinger || {})) if (!db2.prepare("SELECT 1 FROM innstilling WHERE nokkel = ?").get(k)) lagreInnstilling(db2, k, v);
           const bildeNokler = { forside: "bildeForside", boHer: "bildeBoHer", kontakt: "bildeKontakt", aktuelt: "bildeAktuelt" };
           for (const [k, v] of Object.entries(innhold.bilder || {})) {
@@ -9918,7 +10713,7 @@ ${t.hentemelding}` : "",
           const i = innst();
           const alleSider = sider({ alle: true });
           const alleNyheter = nyheter({ alle: true });
-          const alleFiler = db2.prepare("SELECT * FROM fil WHERE eier_type IN ('side', 'nyhet', 'felles', 'tunstua', 'tilhenger') ORDER BY id").all();
+          const alleFiler = db2.prepare("SELECT * FROM fil WHERE eier_type IN ('side', 'nyhet', 'tilhengere', 'utstyr', 'tunstua', 'bandrom', 'tilhenger') ORDER BY id").all();
           const ut = [];
           const brukteNavn = /* @__PURE__ */ new Set();
           const filsti = (f) => {
@@ -9997,7 +10792,7 @@ ${t.hentemelding}` : "",
             data = null;
           }
           if (!data || data.type !== "nettside") return { feil: ["Filen er ikke en sikkerhetskopi av nettsiden. Velg zip-filen du lastet ned under \xABSikkerhetskopi\xBB."] };
-          for (const f of db2.prepare("SELECT id FROM fil WHERE eier_type IN ('side', 'nyhet', 'felles', 'tunstua', 'tilhenger')").all()) slettFil(f.id);
+          for (const f of db2.prepare("SELECT id FROM fil WHERE eier_type IN ('side', 'nyhet', 'tilhengere', 'utstyr', 'tunstua', 'bandrom', 'tilhenger')").all()) slettFil(f.id);
           db2.exec("DELETE FROM side; DELETE FROM nyhet; DELETE FROM versjon;");
           const finnesTing = (id) => Boolean(db2.prepare("SELECT 1 FROM tilhenger WHERE id = ?").get(id));
           for (const s of data.sider || []) {
@@ -10342,10 +11137,11 @@ ${t.hentemelding}` : "",
       var V2 = require_views();
       var W = require_nettsidevisning();
       var BV = require_bandromvisning();
+      var EV = require_epostvisning();
       var { hentInnstillinger, lagreInnstilling } = require_db();
       var { lagNettside, TOPPBILDER } = require_nettside();
       var { lagRapporter, lesValg, rapportTyper } = require_rapporter();
-      var { erStyret, erTeknisk, erTunstue, erUtstyr, erWeb, erAnsvarlig, kanRapport, kanKopi, harAnsvarFor, navnPaa, startside: startside2 } = require_roller();
+      var { erStyret, erTeknisk, erTunstue, erUtstyr, erWeb, erAnsvarlig, kanBruksanvisning, kanRapport, kanKopi, harAnsvarFor, navnPaa, startside: startside2 } = require_roller();
       var BARE_STYRET = [
         /^\/admin\/brukere/,
         /^\/admin\/adresser/,
@@ -10364,6 +11160,8 @@ ${t.hentemelding}` : "",
         if (/^\/admin\/(bruksanvisninger|fil)(\/|$)/.test(sti)) return erAnsvarlig(b) || erWeb(b);
         if (/^\/admin\/rapporter(\/|$)/.test(sti)) return kanRapport(b, "teknisk") || kanRapport(b, "tunstua") || kanRapport(b, "bandrom");
         if (/^\/admin\/(tunstua|bandrom)(\/|$)/.test(sti)) return erTunstue(b);
+        if (/^\/admin\/eposttekster\/tunstua(\/|$)/.test(sti)) return erTunstue(b);
+        if (/^\/admin\/eposttekster\/(tilhenger|utstyr)(\/|$)/.test(sti)) return erTeknisk(b);
         if (/^\/admin\/utstyr(\/|$)/.test(sti)) return erUtstyr(b);
         if (sti === "/admin/passord") return Boolean(b);
         if (/^\/admin\/(booking|sperring)\//.test(sti)) return erTeknisk(b) || erUtstyr(b);
@@ -10545,6 +11343,7 @@ ${t.hentemelding}` : "",
           S2.aktiverUtstyr(naaTid);
           return V2.liste({
             kategori,
+            filer: N.filerFor(kategori === "utstyr" ? "utstyr" : "tilhengere"),
             tilhengere: S2.tilhengere({ kategori }).map((t) => {
               const kommende = S2.bookingerFor(t.id, { fraOgMed: naaTid });
               return {
@@ -10592,6 +11391,7 @@ ${t.hentemelding}` : "",
             dager: T.dagStatus(naaTid.slice(0, 10)),
             sisteDato: T.sisteDato(naaTid, innst),
             adresser: T.adresser(),
+            filer: N.filerFor("tunstua"),
             config: config2,
             admin: bruker,
             ...ekstra
@@ -10616,16 +11416,16 @@ ${t.hentemelding}` : "",
           });
         }
         function bandromVisning(bruker, ekstra = {}) {
-          return BV.bandromSide({ innst: hentInnstillinger(db2), info: B.offentlig(), config: config2, admin: bruker, forhandsvisning: !tjenester().bandrom, ...ekstra });
+          return BV.bandromSide({ innst: hentInnstillinger(db2), info: B.offentlig(), filer: N.filerFor("bandrom"), config: config2, admin: bruker, forhandsvisning: !tjenester().bandrom, ...ekstra });
         }
         function bandromStatusVisning(l, melding, ekstra = {}, bruker = null) {
-          return BV.bandromStatus({ l, innst: hentInnstillinger(db2), betaling: B.betalingTekst(), melding, config: config2, admin: bruker, ...ekstra });
+          return BV.bandromStatus({ l, innst: hentInnstillinger(db2), betaling: B.betalingTekst(l), melding, config: config2, admin: bruker, ...ekstra });
         }
         function adminBandromLeieVisning(l, bruker, ekstra = {}) {
           const naaTid = L2.naa();
           B.lagTerminer(naaTid);
           const plassFullt = ["venter", "venteliste"].includes(l.status) && B.ledige() === 0;
-          return BV.adminBandromLeie({ l, innst: hentInnstillinger(db2), historikk: B.betalingshistorikk(l, naaTid), nesteForfall: l.status === "aktiv" ? B.nesteForfall(l, L2.leggTilTimer(naaTid, 24).slice(0, 10)) : null, plassFullt, bruker, config: config2, ...ekstra });
+          return BV.adminBandromLeie({ l, innst: hentInnstillinger(db2), historikk: B.betalingshistorikk(l, naaTid), betaling: B.betalingTekst(l), nesteForfall: l.status === "aktiv" ? B.nesteForfall(l, L2.leggTilTimer(naaTid, 24).slice(0, 10)) : null, plassFullt, bruker, config: config2, ...ekstra });
         }
         function adminTunstuaVisning(bruker, ekstra = {}) {
           const naaTid = L2.naa();
@@ -10644,26 +11444,39 @@ ${t.hentemelding}` : "",
           const tj = tjenester();
           const ting = (kategori) => S2.tilhengere({ kategori, medInaktive: admin }).map((t) => ({ t, filer: N.filerFor("tilhenger", t.id) }));
           return [
-            { navn: "Felles", eier: "felles", filer: N.filerFor("felles"), kanEndre: erAnsvarlig(bruker) || erWeb(bruker) },
-            { navn: "Tilhengere", eier: "tilhengere", filer: N.filerFor("tilhengere"), ting: ting("tilhenger"), kanEndre: erTeknisk(bruker) },
-            (tj.tunstua || admin) && { navn: "Tunstua", eier: "tunstua", filer: N.filerFor("tunstua"), kanEndre: erTunstue(bruker) },
-            (tj.utstyr || admin) && { navn: "Utstyr", eier: "utstyr", filer: N.filerFor("utstyr"), ting: ting("utstyr"), kanEndre: erUtstyr(bruker) }
-          ].filter(Boolean).filter((g) => !admin || g.kanEndre || g.filer.length || (g.ting || []).some((x) => x.filer.length));
+            { navn: "Tilhengere", eier: "tilhengere", filer: N.filerFor("tilhengere"), ting: ting("tilhenger") },
+            { navn: "Utstyr", eier: "utstyr", filer: N.filerFor("utstyr"), ting: ting("utstyr"), av: !tj.utstyr },
+            { navn: "Tunstua", eier: "tunstua", filer: N.filerFor("tunstua"), av: !tj.tunstua },
+            { navn: "Bandrommet", eier: "bandrom", filer: N.filerFor("bandrom"), av: !tj.bandrom }
+          ].map((g) => ({ ...g, kanEndre: kanBruksanvisning(bruker, g.eier) })).filter((g) => admin ? g.kanEndre : !g.av);
         }
         function kanEndreFiler(bruker, eierType, eierId) {
           if (eierType === "side" || eierType === "nyhet") return erWeb(bruker);
-          if (eierType === "felles") return erAnsvarlig(bruker) || erWeb(bruker);
-          if (eierType === "tilhengere") return erTeknisk(bruker);
-          if (eierType === "tunstua") return erTunstue(bruker);
-          if (eierType === "utstyr") return erUtstyr(bruker);
+          if (["tilhengere", "utstyr", "tunstua", "bandrom"].includes(eierType)) return kanBruksanvisning(bruker, eierType);
           if (eierType === "tilhenger") {
             const t = S2.tilhenger(eierId);
-            return Boolean(t) && harAnsvarFor(bruker, t);
+            return Boolean(t) && (harAnsvarFor(bruker, t) || erWeb(bruker));
           }
           return false;
         }
         const sideSkjema = (bruker, s, ekstra = {}) => W.adminSideSkjema({ s, filer: s ? N.filerFor("side", s.id) : [], versjoner: s ? N.versjoner("side", s.id) : [], bruker, config: config2, ...ekstra });
-        const nyhetSkjema = (bruker, n, ekstra = {}) => W.adminNyhetSkjema({ n, filer: n ? N.filerFor("nyhet", n.id) : [], versjoner: n ? N.versjoner("nyhet", n.id) : [], bruker, config: config2, ...ekstra });
+        const nyhetSkjema = (bruker, n, ekstra = {}) => W.adminNyhetSkjema({
+          n,
+          filer: n ? N.filerFor("nyhet", n.id) : [],
+          versjoner: n ? N.versjoner("nyhet", n.id) : [],
+          utsending: n ? { antall: S2.epostliste.antall(), utsendinger: S2.epostliste.utsendinger(n.id), perTime: S2.epostliste.perTime() } : null,
+          bruker,
+          config: config2,
+          ...ekstra
+        });
+        const epostlisteAdmin = (bruker, ekstra = {}) => EV.adminEpostliste({
+          abonnenter: S2.epostliste.abonnenter(),
+          utsendinger: S2.epostliste.utsendinger(),
+          perTime: S2.epostliste.perTime(),
+          bruker,
+          config: config2,
+          ...ekstra
+        });
         function get(sti, q, bruker = null) {
           bruker = bruker || null;
           let m;
@@ -10672,6 +11485,15 @@ ${t.hentemelding}` : "",
           const avbestiltTekst = q.get("avbestilt") ? "Bookingen er avbestilt." : "";
           if (sti === "/") return tj.nettside ? nettForside(bruker, avbestiltTekst) : forsideVisning(bruker, avbestiltTekst);
           if (sti === "/lan") return forsideVisning(bruker, avbestiltTekst);
+          if (sti === "/epostliste") return tj.nettside || bruker ? EV.epostlisteSide({ config: config2, admin: bruker }) : ikkeFunnet();
+          if (m = sti.match(/^\/epostliste\/bekreft\/([\w-]+)$/)) {
+            const a = S2.epostliste.bekreft(m[1]);
+            return EV.epostlisteSide({ tilstand: a ? "bekreftet" : "ukjent", epost: a ? a.epost : "", config: config2, admin: bruker });
+          }
+          if (m = sti.match(/^\/epostliste\/av\/([\w-]+)$/)) {
+            const a = S2.epostliste.fraToken(m[1]);
+            return EV.epostlisteSide({ tilstand: a ? "av" : "ukjent", epost: a ? a.epost : "", token: m[1], config: config2, admin: bruker });
+          }
           if (tj.nettside || bruker) {
             if (sti === "/aktuelt") return W.aktuelt({ nyheter: N.nyheter().map(medAntallFiler), innst: hentInnstillinger(db2), config: config2, admin: bruker });
             if (m = sti.match(/^\/aktuelt\/(\d+)$/)) {
@@ -10687,7 +11509,7 @@ ${t.hentemelding}` : "",
             }
             if (sti === "/kontakt") return kontaktVisning(bruker);
           }
-          if (sti === "/bruksanvisninger") return W.bruksanvisninger({ grupper: bruksGrupper(), config: config2, admin: bruker });
+          if (sti === "/bruksanvisninger") return omdiriger(tj.nettside ? "/lan" : "/");
           if (sti === "/tilhengere") return listeVisning("tilhenger", bruker);
           if (sti === "/utstyr") return tj.utstyr ? listeVisning("utstyr", bruker) : avslaatt("utstyr", bruker);
           if (sti === "/oversikt") {
@@ -10850,6 +11672,7 @@ ${t.hentemelding}` : "",
             const side = N.side(tall(m[1]));
             return side ? sideSkjema(bruker, side, { melding }) : ikkeFunnet();
           }
+          if (sti === "/admin/nettside/epostliste") return epostlisteAdmin(bruker, { melding });
           if (sti === "/admin/nettside/nyheter") return W.adminNyheter({ nyheter: N.nyheter({ alle: true }).map(medAntallFiler), bruker, melding, config: config2 });
           if (sti === "/admin/nettside/nyhet/ny") return nyhetSkjema(bruker, null);
           if (m = sti.match(/^\/admin\/nettside\/nyhet\/(\d+)$/)) {
@@ -10859,6 +11682,15 @@ ${t.hentemelding}` : "",
           if (sti === "/admin/nettside/forside") return W.adminForside({ innst: hentInnstillinger(db2), toppbilder: TOPPBILDER, bruker, melding, config: config2 });
           if (sti === "/admin/nettside/kontaktskjema") return W.adminKontaktskjema({ innst: hentInnstillinger(db2), brukere: S2.mottakere("kontakt"), bruker, melding, config: config2 });
           if (sti === "/admin/bruksanvisninger") return W.adminBruksanvisninger({ grupper: bruksGrupper(bruker, true), bruker, melding, config: config2 });
+          if (m = sti.match(/^\/admin\/eposttekster\/(tilhenger|utstyr|tunstua)$/)) {
+            const fane = m[1];
+            return EV.adminEposttekster({ fane, grupper: EV.EPOST_FANER[fane].map((g) => ({ gruppe: g, maler: S2.eposttekster.gruppe(g) })), bruker, melding, config: config2 });
+          }
+          if (m = sti.match(/^\/admin\/eposttekster\/(tilhenger|utstyr|tunstua)\/([\w.]+)$/)) {
+            const mal = S2.eposttekster.hent(m[2]);
+            if (!mal || !EV.EPOST_FANER[m[1]].includes(mal.gruppe)) return ikkeFunnet();
+            return EV.adminEposttekst({ fane: m[1], mal, visning: S2.eposttekster.forhandsvis(mal.id), bruker, melding, config: config2 });
+          }
           if (sti === "/admin/rapporter") return W.adminRapporter({ typer: rapportTyper(bruker), valg: lesValg(q, naaTid), bruker, config: config2 });
           if (sti === "/admin/rapporter/last-ned") {
             const valg = lesValg(q, naaTid);
@@ -10932,6 +11764,16 @@ ${t.hentemelding}` : "",
               S2.logg(bruker, `Satte ${t.navn} ut av drift p\xE5 grunn av feilen \xAB${V2.punktNavn(f.punkt)}\xBB`, `/feil/${f.token}`);
             }
             return medMelding(`/feil/${f.token}`, `${L2.ord(t).Den} er satt ut av drift. De som har booket ${t.kategori === "utstyr" ? "det" : "den"}, har f\xE5tt beskjed.`);
+          }
+          if (sti === "/epostliste") {
+            if (!tj.nettside && !bruker) return ikkeFunnet();
+            const r = S2.epostliste.meldPaa(body);
+            if (r.feil) return feilside2(EV.epostlisteSide({ feil: r.feil, epost: r.epost, config: config2, admin: bruker }));
+            return { side: EV.epostlisteSide({ tilstand: "sendt", epost: r.epost || "", config: config2, admin: bruker }), kontaktSendt: true };
+          }
+          if (m = sti.match(/^\/epostliste\/av\/([\w-]+)$/)) {
+            const a = S2.epostliste.meldAv(m[1]);
+            return EV.epostlisteSide({ tilstand: a ? "avmeldt" : "ukjent", epost: a ? a.epost : "", config: config2, admin: bruker });
           }
           if (sti === "/kontakt") {
             if (!tj.nettside && !bruker) return ikkeFunnet();
@@ -11021,7 +11863,7 @@ ${t.hentemelding}` : "",
               return medMelding(tilbake, filFeil);
             }
             const nye = N.leggTilFiler(eierType, eierType === "tilhenger" ? eierId : 0, filer2, bruker, body.navn);
-            const hvor = eierType === "tilhenger" ? S2.tilhenger(eierId).navn : { felles: "Felles", tilhengere: "Tilhengere", tunstua: "Tunstua", utstyr: "Utstyr" }[eierType];
+            const hvor = eierType === "tilhenger" ? S2.tilhenger(eierId).navn : { tilhengere: "Tilhengere", utstyr: "Utstyr", tunstua: "Tunstua", bandrom: "Bandrommet" }[eierType];
             S2.logg(bruker, `La til bruksanvisningen ${nye.map((f) => `\xAB${f.navn}\xBB`).join(", ")} (${hvor})`, tilbake);
             return medMelding(tilbake.replace(/#.*$/, ""), nye.length === 1 ? `\xAB${nye[0].navn}\xBB er lagt til.` : `${nye.length} filer er lagt til.`);
           }
@@ -11141,7 +11983,29 @@ ${t.hentemelding}` : "",
             if (id && !gammel) return ikkeFunnet();
             const r = N.lagreNyhet(id, body, bruker);
             if (r.feil) return feilside2(nyhetSkjema(bruker, gammel, { feil: r.feil, skjema: { ...gammel || {}, ...r.data, dato: body.dato } }));
-            return medMelding(`/admin/nettside/nyhet/${r.nyhet.id}`, r.ny ? "Nyheten er lagret. N\xE5 kan du legge til vedlegg." : "Endringene er lagret.");
+            return medMelding(`/admin/nettside/nyhet/${r.nyhet.id}`, r.ny ? "Nyheten er lagret. N\xE5 kan du legge til vedlegg, og sende den p\xE5 e-post til abonnentene (lenger ned)." : "Endringene er lagret.");
+          }
+          if (m = sti.match(/^\/admin\/nettside\/nyhet\/(\d+)\/send$/)) {
+            const n = N.nyhet(tall(m[1]));
+            if (!n) return ikkeFunnet();
+            const url = `/admin/nettside/nyhet/${n.id}`;
+            const r = S2.epostliste.sendNyhet(n, N.filerFor("nyhet", n.id), bruker);
+            if (r.feil) return medMelding(url, r.feil.join(" "));
+            return medMelding(url, r.sendt >= r.antall ? `Nyheten er sendt p\xE5 e-post til ${r.antall} abonnenter.` : `Nyheten sendes til ${r.antall} abonnenter. ${r.sendt} er sendt n\xE5, resten sendes automatisk de neste timene.`);
+          }
+          if (sti === "/admin/nettside/epostliste/ny") {
+            const r = S2.epostliste.meldPaa({ epost: body.epost }, L2.naa(), bruker);
+            if (r.feil) return feilside2(epostlisteAdmin(bruker, { feil: r.feil, skjema: body }));
+            return medMelding("/admin/nettside/epostliste", `${r.epost} har f\xE5tt en e-post og m\xE5 bekrefte p\xE5meldingen selv.`);
+          }
+          if (m = sti.match(/^\/admin\/nettside\/epostliste\/(\d+)\/slett$/)) {
+            const a = S2.epostliste.slett(tall(m[1]), bruker);
+            if (!a) return ikkeFunnet();
+            return medMelding("/admin/nettside/epostliste", `${a.epost} er slettet fra e-postlisten.`);
+          }
+          if (sti === "/admin/nettside/epostliste/innstillinger") {
+            S2.epostliste.lagreInnstillinger(body, bruker);
+            return medMelding("/admin/nettside/epostliste", "Lagret.");
           }
           if (m = sti.match(/^\/admin\/nettside\/nyhet\/(\d+)\/slett$/)) {
             const r = N.slettNyhet(tall(m[1]), bruker);
@@ -11173,6 +12037,24 @@ ${t.hentemelding}` : "",
             lagreInnstilling(db2, "kontaktEkstra", adresser.join("\n"));
             S2.logg(bruker, `Endret mottakerne av kontaktskjemaet${adresser.length ? ` (${adresser.join(", ")})` : ""}`, "/admin/nettside/kontaktskjema");
             return medMelding("/admin/nettside/kontaktskjema", "Mottakerne er lagret.");
+          }
+          if (m = sti.match(/^\/admin\/eposttekster\/(tilhenger|utstyr|tunstua)\/([\w.]+)$/)) {
+            const fane = m[1];
+            const mal = S2.eposttekster.hent(m[2]);
+            if (!mal || !EV.EPOST_FANER[fane].includes(mal.gruppe)) return ikkeFunnet();
+            const url = `/admin/eposttekster/${fane}/${mal.id}`;
+            if (body.handling === "tilbakestill") {
+              S2.eposttekster.tilbakestill(mal.id);
+              S2.logg(bruker, `Tilbakestilte e-posten \xAB${mal.navn}\xBB (${mal.gruppe}) til standardteksten`, url);
+              return medMelding(url, "Standardteksten er hentet tilbake.");
+            }
+            if (body.handling === "forhandsvis") {
+              return EV.adminEposttekst({ fane, mal, skjema: { emne: body.emne, tekst: body.tekst }, visning: S2.eposttekster.forhandsvis(mal.id, body), melding: "Forh\xE5ndsvisningen viser det du har skrevet. Det er ikke lagret enn\xE5.", bruker, config: config2 });
+            }
+            const r = S2.eposttekster.lagre(mal.id, body, navnPaa(bruker));
+            if (r.feil) return feilside2(EV.adminEposttekst({ fane, mal, skjema: { emne: body.emne, tekst: body.tekst }, visning: S2.eposttekster.forhandsvis(mal.id, body), feil: r.feil, bruker, config: config2 }));
+            S2.logg(bruker, `Endret e-posten \xAB${mal.navn}\xBB (${mal.gruppe})`, url);
+            return medMelding(url, "E-posten er lagret. Den brukes fra n\xE5 av.");
           }
           if (m = sti.match(/^\/admin\/fil\/(\d+)\/slett$/)) {
             const f = N.fil(tall(m[1]));
@@ -11458,7 +12340,7 @@ ${t.hentemelding}` : "",
   var INNHOLD = require_innhold_data();
   var TS = require_tunstue();
   if (typeof globalThis.setImmediate !== "function") globalThis.setImmediate = (fn) => setTimeout(fn, 0);
-  var LAGER = "tilhengerutlan-demo-v6";
+  var LAGER = "tilhengerutlan-demo-v7";
   var BASE = "https://tilhengerutlan.demo";
   var config = {
     baseUrl: BASE,
@@ -11667,9 +12549,8 @@ ${lang ? '<circle cx="182" cy="140" r="18" fill="#20303c"/><circle cx="182" cy="
     const bruker = `INSERT INTO bruker (navn, epost, telefon, roller, varsler, passord_hash, opprettet, funksjon, funksjon_tekst, tun, vis_mobil, vis_epost, sortering)
     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`;
     ins(bruker, "Styreleder (eksempel)", "styret@eksempel.no", "900 11 222", "styre", "godkjenning,kontakt", lagHash("styret1234"), naa, "styreleder", "", "", 1, 1, 1);
-    ins(bruker, "Vaktmester (eksempel)", "vaktmester@eksempel.no", "", "teknisk", "feil,ukesoversikt", lagHash("teknisk123"), naa, "", "", "", 0, 0, 5);
-    ins(bruker, "Tunstueansvarlig (eksempel)", "tunstua@eksempel.no", "911 22 333", "tunstue", "tunstue", lagHash("tunstua123"), naa, "styremedlem", "", "", 1, 0, 3);
-    ins(bruker, "Utstyrsansvarlig (eksempel)", "utstyr@eksempel.no", "", "utstyr", "utstyr", lagHash("utstyr123"), naa, "", "", "", 0, 0, 6);
+    ins(bruker, "Vaktmester (eksempel)", "vaktmester@eksempel.no", "", "teknisk", "feil,ukesoversikt,utstyr", lagHash("teknisk123"), naa, "", "", "", 0, 0, 5);
+    ins(bruker, "Tunstueansvarlig (eksempel)", "tunstua@eksempel.no", "911 22 333", "tunstue", "tunstue,bandrom", lagHash("tunstua123"), naa, "styremedlem", "", "", 1, 0, 3);
     ins(bruker, "Webredakt\xF8r (eksempel)", "web@eksempel.no", "", "web", "", lagHash("web12345"), naa, "sekretaer", "", "", 0, 1, 2);
     ins(bruker, "Tunkontakt nord (eksempel)", null, "922 33 444", "", "", null, naa, "tunkontakt", "", "Nordre Husebytun", 1, 0, 7);
     ins(bruker, "Tunkontakt s\xF8r (eksempel)", null, "", "", "", null, naa, "tunkontakt", "", "S\xF8ndre Husebytun", 0, 0, 8);
@@ -11859,6 +12740,14 @@ ${lang ? '<circle cx="182" cy="140" r="18" fill="#20303c"/><circle cx="182" cy="
     db.prepare("UPDATE bandrom_betaling SET betalt = forfall, betalt_av = ?, varslet = forfall").run("Tunstueansvarlig (eksempel)");
     const siste = db.prepare("SELECT id FROM bandrom_betaling WHERE leie_id = ? ORDER BY forfall DESC LIMIT 1").get(sen);
     if (siste) db.prepare("UPDATE bandrom_betaling SET betalt = NULL, betalt_av = '', purringer = 1, sist_purret = ? WHERE id = ?").run(dag(-3, "10:00"), siste.id);
+    innst("bandromVipps", "900 11 222");
+    innst("bandromKonto", "1234.56.78901");
+    db.prepare("UPDATE bandrom SET betaling_maate = 'konto', betaling_merk = 'Bandrom Korpset kvartal' WHERE band LIKE 'Korpsets%'").run();
+    const ab = "INSERT INTO abonnent (epost, token, status, opprettet, bekreftet, kilde) VALUES (?, ?, ?, ?, ?, ?)";
+    ins(ab, "kari@eksempel.no", tk(), "bekreftet", dag(-30, "19:12"), dag(-30, "19:15"), "Nettsiden");
+    ins(ab, "jonas@eksempel.no", tk(), "bekreftet", dag(-12, "08:40"), dag(-12, "08:41"), "Nettsiden");
+    ins(ab, "nina@eksempel.no", tk(), "bekreftet", dag(-5, "21:03"), dag(-5, "21:10"), "Lagt inn av Webredakt\xF8r (eksempel)");
+    ins(ab, "emil@eksempel.no", tk(), "venter", dag(-1, "17:30"), null, "Nettsiden");
   }
   var app = () => document.getElementById("app");
   function vis(side) {
@@ -11989,7 +12878,7 @@ ${lang ? '<circle cx="182" cy="140" r="18" fill="#20303c"/><circle cx="182" cy="
     return V.layout("Innboks", V.html`
     <p class="smule"><a href="${admin ? "/admin" : "/"}">← ${admin ? "Administrasjon" : "Til forsiden"}</a></p>
     <h1>Innboks (prøveversjon)</h1>
-    <p class="ingress">I prøveversjonen sendes ingen ekte e-post. Her ser du alle e-postene programmet ville sendt: til lånere og leietakere, til styret, til de tekniske, til tunstueansvarlig og til utstyrsansvarlig. Lenkene i e-postene virker.</p>
+    <p class="ingress">I prøveversjonen sendes ingen ekte e-post. Her ser du alle e-postene programmet ville sendt: til lånere og leietakere, til styret, til de tekniske og til tunstueansvarlig. Lenkene i e-postene virker.</p>
     ${varsler.length === 0 ? V.html`<p class="tom">Ingen e-poster ennå. Book en tilhenger eller noe utstyr, eller send en forespørsel om tunstua, så kommer e-posten hit.</p>` : ""}
     ${varsler.map((v, i) => V.html`<details class="lan epost" ${V.raa(i === 0 ? "open" : "")}>
       <summary><span class="epost-emne">${v.emne}</span><span class="epost-tid">${L.visTid(v.opprettet)}</span></summary>
@@ -12011,7 +12900,7 @@ ${lang ? '<circle cx="182" cy="140" r="18" fill="#20303c"/><circle cx="182" cy="
     }
     const r = R.post(sti, body, filer2.map((f) => ({ sti: f.navn, originalnavn: f.originalnavn, type: f.type, storrelse: f.storrelse })), innlogget(), { opplastingsfeil: filer2.feil });
     if (r && r.feilInnlogging) {
-      r.side = V.adminInnlogging({ config, epost: body.epost, neste: body.neste, husk: body.husk === "1", feil: "Feil e-post eller passord. I pr\xF8veversjonen kan du bruke knappene under, eller: styret@eksempel.no / styret1234, vaktmester@eksempel.no / teknisk123, tunstua@eksempel.no / tunstua123, utstyr@eksempel.no / utstyr123, web@eksempel.no / web12345, eller bare masterpassordet \xABmaster\xBB." });
+      r.side = V.adminInnlogging({ config, epost: body.epost, neste: body.neste, husk: body.husk === "1", feil: "Feil e-post eller passord. I pr\xF8veversjonen kan du bruke knappene under, eller: styret@eksempel.no / styret1234, vaktmester@eksempel.no / teknisk123, tunstua@eksempel.no / tunstua123, web@eksempel.no / web12345, eller bare masterpassordet \xABmaster\xBB." });
     }
     if (r && r.status >= 400) filer2.forEach((f) => delete bilder[f.navn]);
     if (r && r.loggInn) adminId = r.loggInn.id;
