@@ -3910,8 +3910,28 @@ dl.stikkord dd { margin: 0; }
         for (const k of ["betaling_maate", "betaling_nr", "betaling_merk"]) leggTilKolonne(db2, "bandrom", k, "TEXT NOT NULL DEFAULT ''");
         flyttMottakere(db2);
         utstyrTilTeknisk(db2);
+        kategoriForGamleEposter(db2);
         fyllAdresser(db2);
         return db2;
+      }
+      function kategoriForGamleEposter(db2) {
+        const gamle = db2.prepare("SELECT id, til FROM varsel WHERE kategori = ''").all();
+        if (!gamle.length) return;
+        const sett = db2.prepare("UPDATE varsel SET kategori = ? WHERE id = ?");
+        const finnes = (sql, e) => Boolean(db2.prepare(sql).get(e));
+        for (const v of gamle) {
+          const e = v.til.trim().toLowerCase();
+          let k = "ansvarlige";
+          if (!e.includes(",") && !finnes("SELECT 1 FROM bruker WHERE lower(epost) = ?", e)) {
+            if (finnes("SELECT 1 FROM bandrom WHERE lower(epost) = ?", e)) k = "bandrom";
+            else if (finnes("SELECT 1 FROM tunstue WHERE lower(epost) = ?", e)) k = "tunstua";
+            else {
+              const b = db2.prepare("SELECT t.kategori FROM booking b JOIN tilhenger t ON t.id = b.tilhenger_id WHERE lower(b.epost) = ? ORDER BY b.id DESC").get(e);
+              if (b) k = b.kategori === "utstyr" ? "utstyr" : "tilhenger";
+            }
+          }
+          sett.run(k, v.id);
+        }
       }
       function utstyrTilTeknisk(db2) {
         for (const b of db2.prepare("SELECT id, roller FROM bruker WHERE ',' || roller || ',' LIKE '%,utstyr,%'").all()) {
