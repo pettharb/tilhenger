@@ -865,6 +865,11 @@ dl.stikkord dd { margin: 0; }
 .smal { max-width: 34rem; }
 .epostliste-boks .skjema.kompakt { background: none; border: 0; box-shadow: none; padding: 0; }
 
+/* Filter i e-postloggen */
+.filter { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0; }
+.filter a { padding: 4px 12px; border-radius: 999px; text-decoration: none; border: 1px solid var(--linje); background: #fff; color: var(--tekst); font-size: .88rem; }
+.filter a[aria-current="page"] { background: var(--tekst); border-color: var(--tekst); color: #fff; }
+
 .demo { background: #fff7d6; border-bottom: 1px solid #e6d58f; padding: 10px 16px; font-size: 15px; }
 .demo-inn { max-width: 900px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
 .demo strong { font-weight: 700; }
@@ -3757,6 +3762,8 @@ dl.stikkord dd { margin: 0; }
         }
         leggTilKolonne(db2, "tilhenger", "kan_bookes", "INTEGER NOT NULL DEFAULT 1");
         leggTilKolonne(db2, "varsel", "svar_til", "TEXT NOT NULL DEFAULT ''");
+        leggTilKolonne(db2, "varsel", "kategori", "TEXT NOT NULL DEFAULT ''");
+        db2.exec("UPDATE varsel SET kategori = 'nyhet' WHERE kategori = '' AND (tekst LIKE '%/epostliste/av/%' OR tekst LIKE '%/epostliste/bekreft/%')");
         brukerUtenKravOmEpost(db2);
         leggTilKolonne(db2, "bruker", "funksjon", "TEXT NOT NULL DEFAULT ''");
         leggTilKolonne(db2, "bruker", "funksjon_tekst", "TEXT NOT NULL DEFAULT ''");
@@ -5058,7 +5065,7 @@ ${beskjed}` : "",
         <li>Du må bekrefte påmeldingen med en lenke vi sender på e-post. Er den ikke bekreftet innen 7 dager, slettes adressen.</li>
         <li>Hver e-post har en lenke for å melde seg av. Da slettes adressen med en gang. Du kan også be styret slette den.</li>
         <li>Adressen brukes bare til nyhetene, deles ikke med andre og vises ikke på nettsiden. Styret og webredaktøren ser listen.</li>
-        <li>E-postene som er sendt, ligger i e-postloggen og slettes etter ${mnd(Number(innst.bevarManeder) || 12)}.</li>
+        <li>Nyhetene som sendes til deg, lagres ikke i e-postloggen. Kopien som ligger i e-postkøen mens den sendes, slettes et døgn etter at den er sendt.</li>
       </ul>
       <p>Nettsiden bruker ingen informasjonskapsler (cookies), statistikk eller sporing for dem som besøker den.</p>
     </section>` : ""}
@@ -5782,12 +5789,19 @@ ${beskjed}` : "",
       ${hendelser.length === 0 ? html`<tr><td colspan="3">Ingenting ennå.</td></tr>` : ""}</tbody>
     </table>`, { config: config2, admin: bruker, aktiv: "admin" });
       }
-      function adminEpostlogg({ varsler, bruker, config: config2 }) {
+      var EPOSTLOGG_FILTER = [["tilhenger", "Tilhengere"], ["utstyr", "Utstyr"], ["tunstua", "Tunstua"], ["bandrom", "Bandrom"], ["ansvarlige", "Til styret og de ansvarlige"]];
+      function adminEpostlogg({ varsler, vis: vis2 = "", bruker, config: config2 }) {
         const statusTekst = { sendt: "Sendt", venter: "Venter", feilet: "Feilet", test: "Ikke sendt (testmodus)" };
+        const navn = (EPOSTLOGG_FILTER.find(([k]) => k === vis2) || [])[1];
         return layout("E-postlogg", html`
         <h1>E-postlogg</h1>
     ${adminMeny("/admin/epostlogg", bruker)}
-    <p>De siste 100 e-postene tjenesten har sendt eller forsøkt å sende.</p>
+    <nav class="filter" aria-label="Vis e-poster">
+      <a href="/admin/epostlogg" ${raa(vis2 ? "" : 'aria-current="page"')}>Alle</a>
+      ${EPOSTLOGG_FILTER.map(([k, t]) => html`<a href="/admin/epostlogg?vis=${k}" ${raa(vis2 === k ? 'aria-current="page"' : "")}>${t}</a>`)}
+    </nav>
+    <p>De siste 100 e-postene${navn ? html` (${navn.toLowerCase()})` : ""} tjenesten har sendt eller forsøkt å sende. ${vis2 === "ansvarlige" ? "Her er ogs\xE5 kontaktskjemaet og lenkene for \xE5 lage passord." : vis2 ? "E-postene til l\xE5nerne og leietakerne." : ""} Nyhetene på e-post er ikke med; datoen står på nyheten.</p>
+    ${varsler.length === 0 ? html`<p class="tom">Ingen e-poster her.</p>` : ""}
     ${varsler.map((v) => html`<details class="lan epost">
       <summary><span class="epost-emne">${v.emne}</span><span class="epost-tid">${L2.visTid(v.opprettet)} · ${statusTekst[v.status] || v.status}</span></summary>
       <p class="liten">Til: ${v.til}${v.feilmelding ? html` · Feil: ${v.feilmelding}` : ""}</p>
@@ -6027,6 +6041,7 @@ ${beskjed}` : "",
         adminPersonvern,
         adminLogg,
         adminEpostlogg,
+        EPOSTLOGG_FILTER,
         adminTunstua,
         adminTunstueForesporsel,
         adminTunstueInnstillinger
@@ -6051,10 +6066,10 @@ ${beskjed}` : "",
       }
       function lagPost2(db2, config2) {
         const transport = lagTransport(config2);
-        function send(til, emne, tekst, vedlegg = [], { svarTil = "" } = {}) {
+        function send(til, emne, tekst, vedlegg = [], { svarTil = "", kategori = "ansvarlige" } = {}) {
           const mottakere = (Array.isArray(til) ? til : [til]).filter(Boolean);
           if (mottakere.length === 0) return;
-          const r = db2.prepare("INSERT INTO varsel (til, emne, tekst, vedlegg, opprettet, svar_til) VALUES (?, ?, ?, ?, ?, ?)").run(mottakere.join(", "), emne, tekst, JSON.stringify(vedlegg), L2.naa(), svarTil || "");
+          const r = db2.prepare("INSERT INTO varsel (til, emne, tekst, vedlegg, opprettet, svar_til, kategori) VALUES (?, ?, ?, ?, ?, ?, ?)").run(mottakere.join(", "), emne, tekst, JSON.stringify(vedlegg), L2.naa(), svarTil || "", kategori);
           setImmediate(() => sendVarsel(Number(r.lastInsertRowid)).catch(() => {
           }));
         }
@@ -7726,7 +7741,7 @@ ${tekst}`.matchAll(/\{(\w+)\}/g)].map((x) => x[1]))].filter((k) => !m.stikkord.i
             lenke(`/epostliste/bekreft/${a.token}`),
             "",
             "Har du ikke meldt deg p\xE5, kan du se bort fra denne e-posten. Da blir adressen slettet etter 7 dager."
-          ].join("\n"));
+          ].join("\n"), [], { kategori: "nyhet" });
           db2.prepare("UPDATE abonnent SET bekreftelse_sendt = ? WHERE id = ?").run(naaTid, a.id);
         }
         function meldPaa(skjema, naaTid = L2.naa(), aktor = null) {
@@ -7804,7 +7819,7 @@ Meld deg av: ${lenke(`/epostliste/av/${a.token}`)}`;
       JOIN abonnent a ON a.id = m.abonnent_id JOIN utsending u ON u.id = m.utsending_id
       WHERE m.sendt IS NULL ORDER BY m.utsending_id, m.id LIMIT ?`).all(kvote);
           for (const v of ventende) {
-            post2.send(v.epost, v.emne, v.tekst + bunn(v));
+            post2.send(v.epost, v.emne, v.tekst + bunn(v), [], { kategori: "nyhet" });
             db2.prepare("UPDATE utsending_mottaker SET sendt = ? WHERE id = ?").run(naaTid, v.id);
           }
           db2.prepare(`UPDATE utsending SET ferdig = ? WHERE ferdig IS NULL AND NOT EXISTS
@@ -7850,7 +7865,7 @@ Meld deg av: ${lenke(`/epostliste/av/${a.token}`)}`;
         const eposttekster = lagEposttekster(db2);
         const sendMal = (til, id, verdier, vedlegg = [], valg = void 0) => {
           const { emne, tekst } = eposttekster.lag(id, verdier);
-          return post2.send(til, emne, tekst, vedlegg, valg);
+          return post2.send(til, emne, tekst, vedlegg, { kategori: id.split(".")[0], ...valg });
         };
         const bookingVerdier = (b, t, ekstra = {}) => ({
           navn: b.navn,
@@ -8303,6 +8318,7 @@ Meld deg av: ${lenke(`/epostliste/av/${a.token}`)}`;
           db2.prepare("UPDATE rapport SET innsendt_av = 'Anonymisert' WHERE booking_id IN (SELECT id FROM booking WHERE anonymisert = 1)").run();
           const kortest = Math.min(bevar.tilhenger, bevar.utstyr, Number(pi.tunstuaBevarManeder) || 12, Number(pi.bandromBevarManeder) || 12);
           db2.prepare("DELETE FROM varsel WHERE opprettet < ?").run(L2.maanederFor(naaTid, kortest));
+          db2.prepare("DELETE FROM varsel WHERE kategori = 'nyhet' AND status != 'venter' AND opprettet < ?").run(L2.leggTilTimer(naaTid, -24));
           const ryddet = slettGamleBilderOgTekst(naaTid);
           const tunstueJobb = tunstue.kjorJobber(naaTid);
           const bandromJobb = bandrom.kjorJobber(naaTid);
@@ -9415,7 +9431,6 @@ Meld deg av: ${lenke(`/epostliste/av/${a.token}`)}`;
       }
       function adminEposttekst({ fane, mal, skjema, visning, feil, bruker, melding: m, config: config2 }) {
         const s = skjema || mal;
-        const endret = s.emne !== mal.standardEmne || s.tekst !== mal.standardTekst;
         return layout(`E-post: ${mal.navn}`, html`
     <p class="smule"><a href="${fanesti(fane)}">← E-posttekster</a></p>
     <h1>${mal.navn} <span class="liten">(${GRUPPER[mal.gruppe].navn})</span></h1>
@@ -9431,7 +9446,7 @@ Meld deg av: ${lenke(`/epostliste/av/${a.token}`)}`;
         <div class="knapperad">
           <button class="knapp" name="handling" value="lagre">Lagre</button>
           <button class="knapp sekundar" name="handling" value="forhandsvis">Forhåndsvis</button>
-          ${mal.endret || endret ? html`<button class="knapp sekundar" name="handling" value="tilbakestill" data-bekreft="Vil du hente tilbake standardteksten? Det du har skrevet, forsvinner.">Tilbakestill til standard</button>` : ""}
+          <button class="knapp sekundar" name="handling" value="tilbakestill" data-bekreft="Vil du hente tilbake standardteksten for denne e-posten? Endringene i emne og tekst forsvinner.">Tilbakestill til standard</button>
         </div>
       </form>
       <div>
@@ -11640,7 +11655,9 @@ Meld deg av: ${lenke(`/epostliste/av/${a.token}`)}`;
           if (sti === "/admin/passord") return V2.adminPassord({ bruker, melding, config: config2 });
           if (sti === "/admin/logg") return V2.adminLogg({ hendelser: S2.hendelser(300), bruker, config: config2 });
           if (sti === "/admin/epostlogg") {
-            return V2.adminEpostlogg({ varsler: db2.prepare("SELECT * FROM varsel ORDER BY id DESC LIMIT 100").all(), bruker, config: config2 });
+            const vis2 = V2.EPOSTLOGG_FILTER.some(([k]) => k === q.get("vis")) ? q.get("vis") : "";
+            const varsler = vis2 ? db2.prepare("SELECT * FROM varsel WHERE kategori = ? ORDER BY id DESC LIMIT 100").all(vis2) : db2.prepare("SELECT * FROM varsel WHERE kategori != 'nyhet' ORDER BY id DESC LIMIT 100").all();
+            return V2.adminEpostlogg({ varsler, vis: vis2, bruker, config: config2 });
           }
           if (sti === "/admin/tunstua") return adminTunstuaVisning(bruker, { melding });
           if (sti === "/admin/bandrom") return BV.adminBandrom({ ...B.oversikt(), innst: hentInnstillinger(db2), bruker, melding, config: config2 });
@@ -12044,6 +12061,7 @@ Meld deg av: ${lenke(`/epostliste/av/${a.token}`)}`;
             if (!mal || !EV.EPOST_FANER[fane].includes(mal.gruppe)) return ikkeFunnet();
             const url = `/admin/eposttekster/${fane}/${mal.id}`;
             if (body.handling === "tilbakestill") {
+              if (!mal.endret) return medMelding(url, "Dette er allerede standardteksten.");
               S2.eposttekster.tilbakestill(mal.id);
               S2.logg(bruker, `Tilbakestilte e-posten \xAB${mal.navn}\xBB (${mal.gruppe}) til standardteksten`, url);
               return medMelding(url, "Standardteksten er hentet tilbake.");
@@ -12888,7 +12906,7 @@ ${lang ? '<circle cx="182" cy="140" r="18" fill="#20303c"/><circle cx="182" cy="
     </details>`)}`, { config, admin });
   }
   function ruteGet(sti, q) {
-    if (sti === "/innboks" || sti === "/admin/epostlogg") return innboks();
+    if (sti === "/innboks") return innboks();
     if (sti === "/bookinger") return bookingliste();
     return R.get(sti, q, innlogget());
   }
@@ -12975,14 +12993,23 @@ ${lang ? '<circle cx="182" cy="140" r="18" fill="#20303c"/><circle cx="182" cy="
       r.readAsArrayBuffer(fil);
     });
   }
-  async function sendSkjema(skjema) {
+  async function sendSkjema(skjema, knapp = null) {
     const handling = skjema.getAttribute("action");
+    const lagFd = () => {
+      try {
+        return new FormData(skjema, knapp && knapp.name ? knapp : void 0);
+      } catch {
+        const f = new FormData(skjema);
+        if (knapp && knapp.name) f.append(knapp.name, knapp.value);
+        return f;
+      }
+    };
     if ((skjema.getAttribute("method") || "get").toLowerCase() === "get") {
-      const q = new URLSearchParams(new FormData(skjema));
+      const q = new URLSearchParams(lagFd());
       return gaa(`${handling}?${q}`);
     }
     const type = bildefelt(handling) || {};
-    const fd = new FormData(skjema);
+    const fd = lagFd();
     const body = {};
     const filer2 = [];
     for (const [k, v] of fd.entries()) {
@@ -13110,11 +13137,12 @@ ${lang ? '<circle cx="182" cy="140" r="18" fill="#20303c"/><circle cx="182" cy="
       const skjema = e.target;
       if (!app().contains(skjema)) return;
       e.preventDefault();
-      const spm = skjema.getAttribute("data-bekreft");
+      const trykket = e.submitter || null;
+      const spm = trykket && trykket.getAttribute("data-bekreft") || skjema.getAttribute("data-bekreft");
       const send = () => {
-        const knapp = skjema.querySelector("button:not([type=button])");
+        const knapp = trykket || skjema.querySelector("button:not([type=button])");
+        sendSkjema(skjema, trykket);
         if (knapp && skjema.method.toLowerCase() === "post") knapp.disabled = true;
-        sendSkjema(skjema);
       };
       if (spm) sporBekreft(spm).then((ja) => {
         if (ja) send();
