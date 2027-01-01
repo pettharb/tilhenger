@@ -4978,7 +4978,7 @@ ${beskjed}` : "",
             "Siden til en person har bolker som lagres hver for seg: \xABNavn og kontakt\xBB, \xABFunksjon p\xE5 nettsiden\xBB, \xABRettigheter og status\xBB, \xABF\xE5r e-post om\xBB og \xABPassord\xBB.",
             "\xABFunksjon\xBB bestemmer hvordan personen vises under \xABKontakt\xBB. \xABRettigheter\xBB bestemmer hva hen kan gj\xF8re i administrasjonen.",
             "En ny person med rettigheter f\xE5r en e-post med lenke for \xE5 lage sitt eget passord. Passord sendes aldri p\xE5 e-post eller Messenger.",
-            "N\xE5r noen slutter i vervet, fjerner du rettighetene, eller tar bort krysset for \xABAktiv\xBB under \xABRettigheter og status\xBB. Da kan personen ikke logge inn, men navnet blir st\xE5ende i historikken."
+            "N\xE5r noen slutter i vervet, fjerner du rettighetene, eller tar bort krysset for \xABAktiv\xBB under \xABRettigheter og status\xBB. Da kan personen ikke logge inn, men st\xE5r fortsatt i listen. Skal personen fjernes helt, bruker du \xABSlett brukeren\xBB nederst p\xE5 siden. Det kan ikke angres."
           ]
         },
         "/admin/felles": {
@@ -6359,7 +6359,11 @@ ${beskjed}` : "",
     ${bolk("varsler", "F\xE5r e-post om", varselKort, aapenBolk === "varsler", del("varsler", varsler))}
     ${b.aktiv && b.roller.length && b.epost ? bolk("passord", "Passord", b.harPassord ? "Har laget passord" : "Har ikke laget passord enn\xE5", aapenBolk === "passord", html`
       <p>${b.harPassord ? "Har brukeren glemt passordet, kan du sende en lenke der hen lager et nytt." : "Brukeren har ikke laget passord enn\xE5. Du kan sende lenken p\xE5 nytt."} Lenken virker i 48 timer.</p>
-      <form method="post" action="/admin/brukere/${b.id}/lenke"><button class="knapp sekundar">Send lenke for nytt passord</button></form>`) : ""}`), { config: config2, admin: bruker, aktiv: "admin" });
+      <form method="post" action="/admin/brukere/${b.id}/lenke"><button class="knapp sekundar">Send lenke for nytt passord</button></form>`) : ""}
+    ${bolk("slett", "Slett brukeren", "Fjerner personen helt", aapenBolk === "slett", seg ? html`<p class="hjelp">Du kan ikke slette deg selv.</p>` : html`
+      <p>Personen fjernes helt: fra brukerlisten, fra kontaktene på nettsiden og fra alle e-postvarsler, og kan ikke logge inn. Det kan ikke angres. Navnet blir stående i loggen over det personen har gjort, til loggen slettes etter lagringstiden.</p>
+      <p class="hjelp">Vil du bare stenge personen ute en periode, tar du heller bort krysset for «Aktiv» under «Rettigheter og status».</p>
+      <form method="post" action="/admin/brukere/${b.id}/slett" data-bekreft="Slette ${b.navn} for godt? Det kan ikke angres."><button class="knapp fare">Slett ${b.navn}</button></form>`)}`), { config: config2, admin: bruker, aktiv: "admin" });
       }
       function adminAdresser({ adresser, bruker, feil, skjema = {}, melding: m, config: config2 }) {
         const gater = [...new Set(adresser.map((a) => a.gate))];
@@ -9709,9 +9713,18 @@ Meld deg av: ${lenke(`/epostliste/av/${a.token}`)}`;
         function mottakere(varsel) {
           return db2.prepare("SELECT navn, epost FROM bruker WHERE aktiv = 1 AND (',' || varsler || ',') LIKE ? ORDER BY navn").all(`%,${varsel},%`);
         }
+        function slett(id) {
+          const b = hent(Number(id));
+          if (!b) return false;
+          db2.prepare("DELETE FROM passordlenke WHERE bruker_id = ?").run(b.id);
+          db2.prepare("UPDATE hendelse SET bruker_id = NULL WHERE bruker_id = ?").run(b.id);
+          db2.prepare("DELETE FROM bruker WHERE id = ?").run(b.id);
+          return true;
+        }
         return {
           MASTER_ID,
           hent,
+          slett,
           alle,
           kontakter,
           flytt,
@@ -13629,6 +13642,14 @@ Meld deg av: ${lenke(`/epostliste/av/${a.token}`)}`;
             if (r.feil) return feilside2(brukerSkjema(bruker, null, { feil: r.feil, skjema: r.data }));
             S2.logg(bruker, `La til ${r.bruker.navn}${r.bruker.roller.length ? ` (${r.bruker.epost})` : " (bare p\xE5 nettsiden)"}`, `/admin/brukere/${r.bruker.id}`);
             return medMelding("/admin/brukere", r.bruker.roller.length ? `${r.bruker.navn} er lagt til og har f\xE5tt e-post med lenke for \xE5 lage passord.` : `${r.bruker.navn} er lagt til.`);
+          }
+          if (m = sti.match(/^\/admin\/brukere\/(\d+)\/slett$/)) {
+            const b = P2.hent(tall(m[1]));
+            if (!b) return ikkeFunnet();
+            if (bruker && bruker.id === b.id) return medMelding(`/admin/brukere/${b.id}`, "Du kan ikke slette deg selv.", "slett");
+            P2.slett(b.id);
+            S2.logg(bruker, `Slettet brukeren ${b.navn}`, "/admin/brukere");
+            return medMelding("/admin/brukere", `${b.navn} er slettet.`);
           }
           if (m = sti.match(/^\/admin\/brukere\/(\d+)\/flytt$/)) {
             const b = P2.hent(tall(m[1]));
