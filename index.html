@@ -6321,7 +6321,7 @@ ${beskjed}` : "",
       </div>
       <p class="hjelp">E-post trengs for å logge inn og for å få e-post.</p>`;
         const funksjon = html`
-        <label>Funksjon<select name="funksjon" id="funksjon">
+        <label>Funksjon<select name="funksjon" id="funksjon-valg">
           <option value="">Ingen (vises ikke på nettsiden)</option>
           ${Object.entries(FUNKSJONER).map(([k, v]) => html`<option value="${k}" ${raa(d.funksjon === k ? "selected" : "")}>${v}</option>`)}
         </select></label>
@@ -10372,7 +10372,7 @@ Meld deg av: ${lenke(`/epostliste/av/${a.token}`)}`;
         }
         function oppdater() {
           roller();
-          var valg = document.getElementById("funksjon");
+          var valg = document.getElementById("funksjon-valg");
           if (!valg) return;
           var f = valg.value;
           document.querySelectorAll("[data-vis-for]").forEach(function(el) {
@@ -10393,7 +10393,7 @@ Meld deg av: ${lenke(`/epostliste/av/${a.token}`)}`;
           if (h) h.hidden = !leder;
         }
         document.addEventListener("change", function(e) {
-          if (e.target && e.target.id === "funksjon") oppdater();
+          if (e.target && e.target.id === "funksjon-valg") oppdater();
           if (e.target && e.target.hasAttribute && e.target.hasAttribute("data-rolle")) roller();
         });
         oppdater();
